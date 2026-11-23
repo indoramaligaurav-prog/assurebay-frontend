@@ -5,9 +5,9 @@ import InvoiceHistory from '@/components/_main/profile/invoice-history';
 
 // Meta information
 export const metadata = {
-  title: 'Invoice | Assuredbay - Your Order Details and Payment Confirmation',
-  applicationName: 'Assuredbay',
-  authors: 'Assuredbay'
+  title: 'Invoice | wreeo - Your Order Details and Payment Confirmation',
+  applicationName: 'wreeo',
+  authors: 'wreeo'
 };
 
 export default async function OrderPage() {

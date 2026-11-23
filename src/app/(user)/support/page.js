@@ -1,21 +1,20 @@
 import React from 'react';
-import { Container } from '@mui/material';
 
 // components
 import SupportInbox from 'src/components/_main/support';
 
+import SupportMessages from 'src/components/_main/support/messages-view';
+
 export const metadata = {
-  title: 'Support | Assuredbay',
+  title: 'Support | wreeo',
   description: 'Raise a query with our team and track its status.',
-  applicationName: 'Assuredbay',
-  authors: 'Assuredbay',
-  keywords: 'support, help, contact, Assuredbay'
+  applicationName: 'wreeo',
+  authors: 'wreeo',
+  keywords: 'support, help, contact, wreeo'
 };
 
 export default function page() {
   return (
-    <Container maxWidth="md" sx={{ py: 6 }}>
-      <SupportInbox />
-    </Container>
+      <SupportMessages />
   );
 }

@@ -23,7 +23,8 @@ import {
   MdManageAccounts,
   MdLogout,
   MdLanguage,
-  MdHelpOutline
+  MdHelpOutline,
+  MdSync
 } from 'react-icons/md';
 
 import { useDispatch, useSelector } from 'react-redux';
@@ -34,10 +35,9 @@ import { deleteCookie } from '@/hooks/use-cookies';
 const primaryItems = [
   { label: 'Overview', path: '/profile', icon: <MdDashboard size={20} /> },
   { label: 'My orders', path: '/profile/orders', icon: <MdShoppingBag size={20} /> },
-  { label: 'Order tracking', path: '/profile/orders', icon: <MdLocalShipping size={20} /> },
   { label: 'Messages', path: '/support', icon: <MdChatBubbleOutline size={20} /> },
-  { label: 'Wishlist', path: '/profile/wishlist', icon: <MdFavoriteBorder size={20} /> },
-  { label: 'Cart', path: '/cart', icon: <MdShoppingCart size={20} /> },
+
+{ label: 'Product enquiries', path: '/qouterequest', icon: <MdSync size={20} /> },
   { label: 'Account settings', path: '/profile/general', icon: <MdManageAccounts size={20} /> }
 ];
 

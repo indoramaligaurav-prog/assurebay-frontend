@@ -226,7 +226,7 @@ export default function ProductDetailsSummary({ product, selectedAttrs, setSelec
             <Typography sx={{ fontSize: { xs: 30, md: 34 }, fontWeight: 700, letterSpacing: '-1px', lineHeight: 1.2 }}>
               {displayPrice}
             </Typography>
-            <Typography sx={{ fontSize: 14, color: '#86939c', textDecoration: 'line-through' }}>
+            <Typography sx={{ fontSize: 15, color: '#86939c', textDecoration: 'line-through' }}>
               {displayMrp}
             </Typography>
             <Chip
@@ -246,7 +246,7 @@ export default function ProductDetailsSummary({ product, selectedAttrs, setSelec
       )}
 
       {/* ── STOCK ── */}
-      <Stack direction="row" spacing={0.75} alignItems="center" mt={1.5} mb={2.5}
+      <Stack direction="row" spacing={0.75} alignItems="center" mt="15px" mb="22px"
         sx={{ fontSize: 12, color: stock > 0 ? '#456f57' : 'error.main' }}>
         <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: stock > 0 ? '#558569' : 'error.main' }} />
         <span>{stock > 0 ? 'In stock' : 'Out of stock'}</span>
@@ -263,27 +263,24 @@ export default function ProductDetailsSummary({ product, selectedAttrs, setSelec
           sx={{
             display: 'grid',
             gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
-            columnGap: 2.5,
-            rowGap: 2,
-            borderTop: '1px solid',
-            borderColor: 'divider',
-            pt: 2,
+            columnGap: '16px',
+            rowGap: '12px',
+            borderTop: '1px solid #e6ebef',
+            pt: '12px',
           }}
         >
           {product.variationAttributes.map((attr) => {
             const selected = selectedAttrs[attr.name];
             return (
               <Box key={attr.name}>
-                <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 1.25 }}>
+                <Typography sx={{ fontSize: 13, fontWeight: 600, mb: '7px' }}>
                   {attr.name}
-                  {selected && selected !== 'default' && (
-                    <Box component="span" sx={{ ml: 1.25, fontSize: 12, fontWeight: 400, color: '#72838f' }}>
-                      {selected}
-                    </Box>
-                  )}
+                  <Box component="span" sx={{ ml: '6px', fontSize: 12, fontWeight: 400, color: '#72838f' }}>
+                    {selected && selected !== 'default' ? selected : 'Choose yours'}
+                  </Box>
                 </Typography>
 
-                <Stack direction="row" flexWrap="wrap" gap={1}>
+                <Stack direction="row" flexWrap="wrap" gap="7px">
                   {attr.values.map((val) => {
                     const isActive = selected === val;
                     const isColor = /^#[0-9a-f]{3,6}$/i.test(val) || /^(red|blue|green|black|white|yellow|pink|grey|gray|orange|purple|navy|beige|brown|teal|maroon|olive|coral|cyan|magenta|lime|indigo|violet|gold|silver|cream|ivory|khaki|lavender|mint|rose|tan|salmon|charcoal|slate)$/i.test(val);
@@ -297,11 +294,11 @@ export default function ProductDetailsSummary({ product, selectedAttrs, setSelec
                           spacing={1}
                           onClick={() => { setSelectedAttrs((prev) => ({ ...prev, [attr.name]: val })); setQty(1); }}
                           sx={{
-                            px: 1.4, minHeight: 36,
+                            px: '8px', minHeight: 34,
                             border: '1px solid',
-                            borderColor: isActive ? '#708391' : 'divider',
+                            borderColor: isActive ? '#708391' : '#e6ebef',
                             bgcolor: isActive ? '#f3f6f8' : 'transparent',
-                            borderRadius: '9px',
+                            borderRadius: '7px',
                             cursor: 'pointer',
                             fontSize: 12,
                             userSelect: 'none',
@@ -323,7 +320,7 @@ export default function ProductDetailsSummary({ product, selectedAttrs, setSelec
                         key={val}
                         onClick={() => { setSelectedAttrs((prev) => ({ ...prev, [attr.name]: val })); setQty(1); }}
                         sx={{
-                          minWidth: 44, height: 38, px: 1.5,
+                          minWidth: 38, height: 34, px: '8px',
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
                           border: '1px solid',
                           borderColor: isActive ? '#ed9b7d' : '#dae3e9',
@@ -331,7 +328,7 @@ export default function ProductDetailsSummary({ product, selectedAttrs, setSelec
                           color: isActive ? '#8e3c27' : 'text.primary',
                           fontWeight: isActive ? 600 : 500,
                           fontSize: 13,
-                          borderRadius: '9px',
+                          borderRadius: '7px',
                           cursor: 'pointer',
                           userSelect: 'none',
                           transition: 'all .15s',
@@ -350,11 +347,11 @@ export default function ProductDetailsSummary({ product, selectedAttrs, setSelec
       )}
 
       {/* ── QUANTITY + ACTIONS ── */}
-      <Stack spacing={1.25} mt={2.5}>
+      <Stack spacing="7px" mt="10px">
         {!requiresQuote ? (
           <>
             <Stack direction="row" alignItems="center" justifyContent="space-between" mb={0.5}>
-              <Typography sx={{ fontSize: 13, fontWeight: 500 }}>Quantity</Typography>
+              <Typography sx={{ fontSize: 12, fontWeight: 500 }}>Quantity</Typography>
               <Incrementer
                 quantity={qty}
                 stockQuantity={stock}
@@ -377,8 +374,8 @@ export default function ProductDetailsSummary({ product, selectedAttrs, setSelec
               onClick={handleBuyNow}
               sx={{
                 justifyContent: 'space-between',
-                minHeight: 44, px: 2, borderRadius: '8px',
-                fontSize: 14, fontWeight: 600, textTransform: 'none',
+                minHeight: 42, px: '14px', borderRadius: '8px',
+                fontSize: 13, fontWeight: 600, textTransform: 'none',
                 bgcolor: '#f46b45', color: '#361b13',
                 boxShadow: '0 4px 12px rgba(216,83,44,.10)',
                 '&:hover': { bgcolor: '#ff805b' },
@@ -393,8 +390,8 @@ export default function ProductDetailsSummary({ product, selectedAttrs, setSelec
               disabled={stock === 0 || isMaxQty || needsVariantSelection}
               onClick={handleAddCart}
               sx={{
-                minHeight: 40, borderRadius: '8px', textTransform: 'none',
-                fontSize: 13, fontWeight: 500,
+                minHeight: 37, borderRadius: '8px', textTransform: 'none',
+                fontSize: 12, fontWeight: 500,
                 borderColor: '#dce5eb', color: '#566e80', bgcolor: '#fff',
                 '&:hover': { bgcolor: '#f4f7f9', borderColor: '#dce5eb' },
               }}

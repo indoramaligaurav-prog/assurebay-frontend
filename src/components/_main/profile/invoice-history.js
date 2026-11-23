@@ -9,24 +9,24 @@ import { ArrowForward, ShoppingBagOutlined, Inventory2Outlined } from '@mui/icon
 
 import * as api from 'src/services';
 
-const ACCENT = '#B5442F';
-const ACCENT_HOVER = '#9C3826';
-const INK = '#1F2933';
-const MUTED = '#6B7280';
-const LINE = '#E5E7EB';
+const ACCENT = '#B64E39';
+const ACCENT_HOVER = '#A44331';
+const INK = '#29333C';
+const MUTED = '#65727D';
+const LINE = '#E6EBEF';
 
 /* ---------- helpers ---------- */
 
 const getStatus = (item) => {
   const status = (item?.vendorStatus || 'pending').toLowerCase();
 
-  if (status === 'delivered') return { key: 'delivered', label: 'Delivered', color: '#23845B', bg: '#EAF6EF' };
-  if (status === 'shipped') return { key: 'active', label: 'In transit', color: '#23845B', bg: '#EAF6EF' };
+if (status === 'delivered') return { key: 'delivered', label: 'Delivered', color: '#376F54', bg: '#EDF5EE' };
+if (status === 'shipped') return { key: 'active', label: 'In transit', color: '#376F54', bg: '#EDF5EE' };
   if (status === 'out_for_delivery') return { key: 'active', label: 'Out for delivery', color: '#3977A8', bg: '#EAF3FA' };
   if (status === 'cancelled') return { key: 'closed', label: 'Cancelled', color: '#B54747', bg: '#FCEEEE' };
   if (status === 'rejected') return { key: 'closed', label: 'Rejected', color: '#B54747', bg: '#FCEEEE' };
 
-  return { key: 'active', label: 'Processing', color: '#A46B24', bg: '#FBF2E4' };
+  return { key: 'active', label: 'Processing', color: '#906337', bg: '#FBF2E4' };
 };
 
 const isOrderDelivered = (order) => {
@@ -106,9 +106,10 @@ const getDateLine = (item) => {
 const pillButton = {
   textTransform: 'none',
   fontWeight: 500,
-  fontSize: 14,
-  borderRadius: 999,
-  px: 2.5,
+  fontSize: 11,
+  borderRadius: '22px',
+  minHeight: 40,
+  px: 1.75,
   py: 1.1,
   whiteSpace: 'nowrap',
   boxShadow: 'none'
@@ -119,7 +120,7 @@ const outlinedPill = {
   color: INK,
   borderColor: LINE,
   bgcolor: '#fff',
-  '&:hover': { borderColor: '#D1D5DB', bgcolor: '#F9FAFB' }
+  '&:hover': { borderColor: LINE, bgcolor: '#F8FAFC' }
 };
 
 const filledPill = {
@@ -139,13 +140,14 @@ function OrderItemRow({ item, fallbackPrice, currency, rate }) {
     item.price != null ? Number(item.price) * Number(item.quantity || 1) : fallbackPrice;
 
   return (
-    <Stack direction="row" spacing={{ xs: 2, sm: 3 }} alignItems="center" sx={{ minWidth: 0 }}>
+  <Stack direction="row" spacing={1.75} alignItems="center" justifyContent="space-between" sx={{ minWidth: 0 }}>
+    <Stack direction="row" spacing={1.75} alignItems="center" sx={{ minWidth: 0, flex: 1 }}>
       <Box
         sx={{
-          width: { xs: 80, sm: 120 },
-          height: { xs: 80, sm: 120 },
-          borderRadius: '20px',
-          bgcolor: '#F3F4F6',
+          width: { xs: 60, sm: 76 },
+          height: { xs: 60, sm: 76 },
+          borderRadius: '12px',
+          bgcolor: '#F0F3F6',
           flexShrink: 0,
           overflow: 'hidden',
           display: 'flex',
@@ -161,33 +163,30 @@ function OrderItemRow({ item, fallbackPrice, currency, rate }) {
             sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
           />
         ) : (
-          <ShoppingBagOutlined sx={{ color: '#9CA3AF' }} />
+          <ShoppingBagOutlined sx={{ color: '#82939F', fontSize: 30 }} />
         )}
       </Box>
 
-      <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography sx={{ fontSize: { xs: 16, sm: 20 }, fontWeight: 600, color: INK, lineHeight: 1.3 }}>
+      <Box sx={{ minWidth: 0 }}>
+        <Typography sx={{ fontSize: 14, fontWeight: 600, color: INK, lineHeight: 1.4 }}>
           {item.productName}
         </Typography>
-
-        <Typography sx={{ fontSize: 14, color: MUTED, mt: 0.75 }}>
+        <Typography sx={{ fontSize: 11, color: MUTED, mt: '5px' }}>
           {variant ? `${variant} · ` : ''}Qty {item.quantity || 1} · Seller: {seller}
         </Typography>
-
         {dateLine && (
-          <Typography sx={{ fontSize: 14, color: MUTED, mt: 0.5 }}>{dateLine}</Typography>
+          <Typography sx={{ fontSize: 11, color: MUTED, mt: '5px' }}>{dateLine}</Typography>
         )}
       </Box>
-
-      {price != null && (
-        <Typography
-          sx={{ fontSize: { xs: 16, sm: 20 }, fontWeight: 600, color: INK, flexShrink: 0, alignSelf: { sm: 'center' } }}
-        >
-          {formatPrice(price, currency, rate)}
-        </Typography>
-      )}
     </Stack>
-  );
+
+    {price != null && (
+      <Typography sx={{ fontSize: 13, fontWeight: 600, color: INK, flexShrink: 0 }}>
+        {formatPrice(price, currency, rate)}
+      </Typography>
+    )}
+  </Stack>
+);
 }
 
 function OrderCard({ order }) {
@@ -200,21 +199,20 @@ function OrderCard({ order }) {
   return (
     <Box
       sx={{
-        bgcolor: '#fff',
-        border: `1px solid ${LINE}`,
-        borderRadius: '28px',
-        px: { xs: 2, sm: 4.5 },
-        py: { xs: 2.5, sm: 3.5 }
-      }}
+  bgcolor: '#fff',
+  border: `1px solid ${LINE}`,
+  borderRadius: '18px',
+  p: { xs: 2, sm: '21px' }
+}}
     >
       {/* header */}
       <Stack
         direction="row"
         justifyContent="space-between"
         alignItems="center"
-        sx={{ pb: 2.5, borderBottom: `1px solid ${LINE}` }}
+        sx={{ pb: '14px', borderBottom: `1px solid ${LINE}` }}
       >
-        <Typography sx={{ fontSize: 15, color: MUTED }}>
+       <Typography sx={{ fontSize: 11, color: MUTED }}>
           <Box component="span" sx={{ fontWeight: 700, color: INK }}>
             {order.orderNo}
           </Box>
@@ -224,21 +222,20 @@ function OrderCard({ order }) {
 
         <Box
           sx={{
-            px: 1.75,
-            py: 0.6,
-            borderRadius: 999,
-            fontSize: 13,
-            fontWeight: 500,
-            color: status.color,
-            bgcolor: status.bg
-          }}
+  px: '9px',
+  py: '4px',
+  borderRadius: '20px',
+  fontSize: 10,
+  color: status.color,
+  bgcolor: status.bg
+}}
         >
           {status.label}
         </Box>
       </Stack>
 
       {/* products */}
-      <Stack spacing={3} sx={{ pt: 3.5 }}>
+     <Stack spacing={2} sx={{ pt: '17px' }}>
         {visibleItems.map((item) => (
           <OrderItemRow
             key={item._id}
@@ -250,15 +247,15 @@ function OrderCard({ order }) {
         ))}
 
         {items.length > 2 && (
-          <Typography sx={{ fontSize: 14, color: MUTED }}>+{items.length - 2} more products</Typography>
+          <Typography sx={{ fontSize: 11, color: MUTED }}>+{items.length - 2} more products</Typography>
         )}
       </Stack>
 
       {/* order total when there are several products */}
       {items.length > 1 && (
         <Stack direction="row" justifyContent="flex-end" spacing={1} sx={{ mt: 2 }}>
-          <Typography sx={{ fontSize: 14, color: MUTED }}>Order total</Typography>
-          <Typography sx={{ fontSize: 14, fontWeight: 700, color: INK }}>
+          <Typography sx={{ fontSize: 11, color: MUTED }}>Order total</Typography>
+          <Typography sx={{ fontSize: 11, fontWeight: 700, color: INK }}>
             {formatPrice(order.total, order.currency, order.conversionRate)}
           </Typography>
         </Stack>
@@ -269,7 +266,7 @@ function OrderCard({ order }) {
         direction="row"
         alignItems="center"
         justifyContent="space-between"
-        sx={{ mt: 3.5 }}
+        sx={{ mt: '17px' }}
         flexWrap="wrap"
         useFlexGap
         spacing={1.5}
@@ -286,7 +283,7 @@ function OrderCard({ order }) {
               target="_blank"
               rel="noopener noreferrer"
               variant="contained"
-              endIcon={<ArrowForward sx={{ fontSize: 18 }} />}
+              endIcon={<ArrowForward sx={{ fontSize: 15 }} />}
               sx={filledPill}
             >
               Track order
@@ -295,7 +292,7 @@ function OrderCard({ order }) {
             <Button
               href={`/order/${order._id}`}
               variant="contained"
-              endIcon={<ArrowForward sx={{ fontSize: 18 }} />}
+              endIcon={<ArrowForward sx={{ fontSize: 15 }} />}
               sx={filledPill}
             >
               Track order
@@ -309,7 +306,7 @@ function OrderCard({ order }) {
 
         <Button
           href={`/order/${order._id}`}
-          sx={{ textTransform: 'none', color: INK, fontWeight: 500, fontSize: 14, '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' } }}
+          sx={{ textTransform: 'none', color: INK, fontWeight: 500, fontSize: 11, '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' } }}
         >
           Order details
         </Button>

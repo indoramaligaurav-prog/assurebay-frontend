@@ -2,8 +2,9 @@
 
 import {
   Box, Stack, Typography, Autocomplete,
-  TextField, Button, CircularProgress,
+  TextField, Button, CircularProgress, Collapse,
 } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ReplayOutlinedIcon      from '@mui/icons-material/ReplayOutlined';
 import LocationOnOutlinedIcon  from '@mui/icons-material/LocationOnOutlined';
 import InfoOutlinedIcon        from '@mui/icons-material/InfoOutlined';
@@ -68,6 +69,7 @@ export default function SellerPolicies({
     detectedCountryCode,  // ── ADD THIS
 }) {
   const [countryOptions,  setCountryOptions]  = useState([]);
+    const [open, setOpen] = useState(true);
   const [pendingCountry,  setPendingCountry]  = useState(null);
   const [selectedCountry, setSelectedCountry] = useState(null);
 
@@ -115,7 +117,17 @@ const handleUpdate = () => {
       sx={{ border: '1px solid #e1e9ee', borderRadius: '12px', bgcolor: '#fbfcfd', overflow: 'hidden' }}
     >
       {/* ── Header ── */}
-      <Stack direction="row" alignItems="center" spacing={1.25} sx={{ px: 2, py: 1.5 }}>
+      <Stack
+        direction="row"
+        alignItems="center"
+        spacing={1.25}
+        role="button"
+        tabIndex={0}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen((v) => !v); } }}
+        sx={{ px: 2, py: 1.5, cursor: 'pointer', userSelect: 'none' }}
+      >
         <Box
           sx={{
             width: 33, height: 33, borderRadius: '9px', bgcolor: '#edf3f6', color: '#698595',
@@ -124,7 +136,7 @@ const handleUpdate = () => {
         >
           <LocalShippingOutlinedIcon sx={{ fontSize: 18 }} />
         </Box>
-        <Box minWidth={0}>
+        <Box minWidth={0} flex={1}>
           <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
             Shipping, returns &amp; payments
           </Typography>
@@ -132,8 +144,26 @@ const handleUpdate = () => {
             Enter your country and ZIP/pincode for the most accurate shipping cost and delivery estimate.
           </Typography>
         </Box>
+        <Stack direction="row" alignItems="center" spacing={0.75} sx={{ flexShrink: 0 }}>
+          {bestRate && (
+            <Typography
+              sx={{
+                fontSize: 15, fontWeight: 600, letterSpacing: '-0.3px', whiteSpace: 'nowrap',
+                color: bestRate.charge === 0 ? '#37704d' : 'text.primary',
+              }}
+            >
+              {bestRate.charge === 0
+                ? 'Free'
+                : `${bestRate.currency} ${Number(bestRate.charge).toLocaleString()}`}
+            </Typography>
+          )}
+          <ExpandMoreIcon
+            sx={{ fontSize: 18, color: '#718b9b', transition: 'transform .2s', transform: open ? 'rotate(180deg)' : 'none' }}
+          />
+        </Stack>
       </Stack>
 
+      <Collapse in={open}>
       <Box sx={{ px: 2, pb: 0.5, borderTop: '1px solid #e4ebf0' }}>
 
         {/* ── Delivery to ── */}
@@ -396,6 +426,7 @@ const handleUpdate = () => {
         </Row>
 
       </Box>
+      </Collapse>
     </Box>
   );
 }

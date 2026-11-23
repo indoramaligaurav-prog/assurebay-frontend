@@ -5,7 +5,7 @@ import { useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
 
 // MUI
-import { Card, CardContent, Typography, Stack, Divider, TextField, Button, CircularProgress } from '@mui/material';
+import { Box, Typography, Stack, Divider, TextField, Button, CircularProgress } from '@mui/material';
 
 // utils
 import { formatPrice } from '@/utils/formatPrice';
@@ -82,7 +82,7 @@ const total = subtotal + shippingTotal - discountAmount;
     convert();
 
     setTotal(total);
-  }, [subtotal, shippingTotal, discountAmount,cart, user , currency]);
+  }, [subtotal, shippingTotal, discountAmount, cart, user, currency, buyerPincode]);
 
 
   const handleApplyCoupon = async () => {
@@ -121,11 +121,7 @@ const handleRemoveCoupon = () => {
 
   /* ---------------- UI ---------------- */
   return (
-    <Card sx={{ mb: 2 }}>
-      <CardContent sx={{ py: 2 }}>
-        <Typography variant="h4" mb={2}>
-          Order Summary
-        </Typography>
+    <Box sx={{ '& .MuiTypography-body2': { fontSize: 12 } }}>
 
       
 
@@ -143,7 +139,7 @@ const handleRemoveCoupon = () => {
           {/* Shipping */}
           <Stack direction="row" justifyContent="space-between" alignItems="center">
             <Typography variant="body2" color="text.secondary">
-              Shipping
+              FedEx delivery
             </Typography>
             <Typography variant="body2">
               {convertedShipping ?? (buyerPincode ? shippingTotal : '—')}
@@ -209,18 +205,16 @@ const handleRemoveCoupon = () => {
   </Stack>
 )}
 
-        <Divider sx={{ my: 2 }} />
+        <Divider sx={{ my: 2.25, borderColor: '#e3e8ea' }} />
 
         {/* Order total */}
         <Stack direction="row" justifyContent="space-between" alignItems="center">
-          <Typography variant="subtitle1" fontWeight={700}>
-            Order Total
-          </Typography>
-          <Typography variant="subtitle1" fontWeight={700}>
+          <Typography sx={{ fontSize: 14, fontWeight: 500 }}>Total</Typography>
+          <Typography sx={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.7px', whiteSpace: 'nowrap' }}>
             {convertedTotal ?? total}
           </Typography>
         </Stack>
-      </CardContent>
-    </Card>
+        <Typography sx={{ fontSize: 10, color: '#68767c', textAlign: 'right', mt: 0.75 }}>{currency}</Typography>
+      </Box>
   );
 }

@@ -667,7 +667,7 @@ export default function SupportThread({
   );
 }
 
-function VendorDecisionResponse({ ticket, ticketId }) {
+export function VendorDecisionResponse({ ticket, ticketId }) {
   const queryClient = useQueryClient();
   const [dismissed, setDismissed] = useState(false);
 

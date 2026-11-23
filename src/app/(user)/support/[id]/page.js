@@ -4,6 +4,8 @@ import { Container } from '@mui/material';
 // components
 import SupportThread from 'src/components/_main/support/thread';
 
+import SupportMessages from 'src/components/_main/support/messages-view';
+
 export const metadata = {
   title: 'Ticket detail | Assuredbay'
 };
@@ -14,5 +16,5 @@ export const metadata = {
 // — this route almost certainly needs the same async treatment.
 export default async function page(props) {
   const params = await props.params;
-  return <SupportThread ticketId={params.id} />;
+  return <SupportMessages ticketId={params.id} />;
 }

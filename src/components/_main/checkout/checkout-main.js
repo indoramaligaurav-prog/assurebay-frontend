@@ -1,11 +1,14 @@
 'use client';
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useFormik, Form, FormikProvider, setNestedObjectValues } from 'formik';
+
 import { useRouter } from '@bprogress/next';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { toast } from 'react-hot-toast';
 import { sum } from 'lodash';
-import { useFormik, Form, FormikProvider } from 'formik';
+
 
 // ADD to your MUI imports
 import { Dialog, DialogTitle, DialogContent, DialogActions, IconButton } from '@mui/material';
@@ -30,6 +33,10 @@ import CheckoutForm from 'src/components/forms/checkout';
 import ShipmentCheckoutForm from '@/components/forms/shipment-address';
 import PaymentInfo from '@/components/_main/checkout/payment-info';
 import CartItemsCard from '@/components/cards/cart-Items';
+
+import styles from './checkout.module.css';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
 // Validation
 import { checkoutSchema } from '@/validations';
@@ -83,7 +90,7 @@ function StripePaymentForm({ onConfirm, isSubmitting }) {
         variant="contained"
         fullWidth
         size="large"
-        sx={{ mt: 2 }}
+        sx={{ mt: 2 , bgcolor: '#c74735',}}
         onClick={handleConfirm}
         disabled={!stripe || isSubmitting}
       >
@@ -92,6 +99,24 @@ function StripePaymentForm({ onConfirm, isSubmitting }) {
     </Paper>
   );
 }
+
+const ADDRESS_FIELDS = ['firstName', 'address', 'city', 'country', 'zip', 'email', 'phone'];
+
+const pillSx = {
+  minHeight: 45, borderRadius: '25px', boxShadow: 'none', bgcolor: '#c74735',
+  fontSize: 13, fontWeight: 500, textTransform: 'none',
+  '&:hover': { bgcolor: '#b13d2c', boxShadow: 'none' }
+};
+
+const addressFormSx = {
+  '& .MuiCard-root': { boxShadow: 'none', border: 0, borderRadius: 0, bgcolor: 'transparent', overflow: 'visible' },
+  '& > .MuiCard-root > .MuiCardHeader-root': { display: 'none' },
+  '& .MuiCard-root > .MuiStack-root': { p: 0, mt: 0 },
+  '& .MuiTypography-overline': { textTransform: 'none', letterSpacing: 0, fontSize: 12, fontWeight: 400, lineHeight: 1.6, color: '#4c5f69' },
+  '& .MuiOutlinedInput-root': { borderRadius: '6px', fontSize: 13, bgcolor: '#fff', '& fieldset': { borderColor: '#dce3e6' } },
+  '& .MuiOutlinedInput-input': { py: '10px', px: '11px' },
+  '& .MuiOutlinedInput-root.MuiInputBase-multiline': { p: 0 }
+};
 
 
 // ─── Main checkout ─────────────────────────────────────────────────────────────
@@ -211,6 +236,33 @@ const CheckoutMain = () => {
 
   const { errors, values, touched, handleSubmit, getFieldProps, setFieldValue } = formik;
 
+  const [addressConfirmed, setAddressConfirmed] = useState(false);
+const initialised = useRef(false);
+const hasAddress = ADDRESS_FIELDS.every((k) => Boolean(values[k]));
+
+// saved address on load → show summary (never while the user is typing)
+useEffect(() => {
+  if (initialised.current || !hasAddress || formik.dirty) return;
+  initialised.current = true;
+  setAddressConfirmed(true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [hasAddress, formik.dirty]);
+
+// submit failed validation while the form is hidden → reopen it
+useEffect(() => {
+  if (formik.submitCount > 0 && Object.keys(errors).length > 0) setAddressConfirmed(false);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [formik.submitCount, errors]);
+
+const handleSaveAddress = async () => {
+  const errs = await formik.validateForm();
+  if (Object.keys(errs).length) {
+    formik.setTouched(setNestedObjectValues(errs, true));
+    return;
+  }
+  setAddressConfirmed(true);
+};
+
   // ── STRIPE step 2: called by StripePaymentForm after card confirmed ──
   const handleStripeConfirmed = async (paymentIntentId) => {
     try {
@@ -270,72 +322,115 @@ const CheckoutMain = () => {
   return (
     <FormikProvider value={formik}>
       <Form noValidate onSubmit={handleSubmit}>
-        <Box py={5}>
-          <Grid container spacing={2}>
+        <div className={styles.root}>
+  <div className={styles.wrap}>
+    <button type="button" className={styles.back} onClick={() => router.push('/cart')}>
+      <ArrowBackIcon sx={{ fontSize: 16 }} /> Back to cart
+    </button>
 
-            {/* LEFT ─ address forms */}
-            <Grid size={{ md: 8, xs: 12 }}>
-              <CheckoutForm
-                getFieldProps={getFieldProps}
-                setFieldValue={setFieldValue}
-                touched={touched}
-                errors={errors}
-                handleChangeShipping={(e) => setChecked(e.target.checked)}
-                checked={checked}
-                phone={values.phone}
-              />
+    <div className={styles.heading}>
+      <div>
+        <h1>Checkout</h1>
+        <p>Delivery, payment and your order. All together.</p>
+      </div>
+      {userData?.firstName && (
+        <div className={styles.identity}>
+          <span className={styles.initials}>
+            {`${userData.firstName?.[0] || ''}${userData.lastName?.[0] || ''}`.toUpperCase()}
+          </span>
+          {userData.firstName} {userData.lastName}
+        </div>
+      )}
+    </div>
 
-              <Collapse in={checked}>
-                <ShipmentCheckoutForm
-                  getFieldProps={getFieldProps}
-                  touched={touched}
-                  errors={errors}
-                />
-              </Collapse>
+    <div className={styles.columns}>
+      {/* LEFT */}
+      <div className={styles.left}>
+          <section className={styles.section}>
+  <div className={styles.sectionHead}>
+    <div className={styles.sectionTitle}>
+      <span className={styles.number}>1</span>
+      <h2>Delivery address</h2>
+    </div>
+    {addressConfirmed && (
+      <button type="button" className={styles.link} onClick={() => setAddressConfirmed(false)}>
+        Change
+      </button>
+    )}
+  </div>
 
-              {/* ── Payment method selector ── */}
-            
+  <Box className={styles.sectionBody} sx={addressFormSx}>
+    {addressConfirmed ? (
+      <>
+        <div className={styles.address}>
+          <strong>{values.firstName} {values.lastName}</strong>
+          <p>
+            {values.address}
+            <br />
+            {[values.city, values.state, values.zip, values.country].filter(Boolean).join(', ')}
+            <br />
+            {values.phone}
+          </p>
+        </div>
+        <p className={styles.contact}>Order updates to {values.email}</p>
+      </>
+    ) : (
+      <>
+        <CheckoutForm
+          getFieldProps={getFieldProps}
+          setFieldValue={setFieldValue}
+          touched={touched}
+          errors={errors}
+          handleChangeShipping={(e) => setChecked(e.target.checked)}
+          checked={checked}
+          phone={values.phone}
+        />
+        <Collapse in={checked}>
+          <ShipmentCheckoutForm getFieldProps={getFieldProps} touched={touched} errors={errors} />
+        </Collapse>
+        <Button variant="contained" onClick={handleSaveAddress} sx={{ mt: 2.5, ...pillSx }}>
+          Save address
+        </Button>
+      </>
+    )}
+  </Box>
+</section>
+      </div>
 
-        
-            </Grid>
-
-            {/* RIGHT ─ summary */}
-            <Grid size={{ md: 4, xs: 12 }}>
-              <CartItemsCard
-                cart={cart}
-                loading={loading}
-                dest={dest}
-                onShippingCalculated={setCalculatedShipping}
-                onRatesReady={setItemShippingRates}
-              />
-
-              <PaymentInfo
-                loading={loading}
-                setCouponCode={setCouponCode}
-                setTotal={setTotalWithDiscount}
-                shippingTotal={calculatedShipping}
-                zip={checked ? values.shippingAddress?.zip : values.zip}
-                setFieldValue={setFieldValue}
-                checked={checked}
-              />
-
-              {/* Show main CTA only when not yet in Stripe card-entry step */}
-              {!isStripeReady && (
-                <Button
-                  variant="contained"
-                  fullWidth
-                  size="large"
-                  type="submit"
-                  disabled={loading || stripeSubmitting}  
-                >
-                  {stripeSubmitting
-  ? 'Processing...'
-  : 'Continue to Payment'}
-                </Button>
-              )}
-            </Grid>
-          </Grid>
-        </Box>
+      {/* RIGHT */}
+      <aside className={styles.summary}>
+        <CartItemsCard
+          cart={cart}
+          loading={loading}
+          dest={dest}
+          onShippingCalculated={setCalculatedShipping}
+          onRatesReady={setItemShippingRates}
+        />
+        <PaymentInfo
+          loading={loading}
+          setCouponCode={setCouponCode}
+          setTotal={setTotalWithDiscount}
+          shippingTotal={calculatedShipping}
+          zip={checked ? values.shippingAddress?.zip : values.zip}
+          setFieldValue={setFieldValue}
+          checked={checked}
+        />
+        {!isStripeReady && (
+          <Button
+            variant="contained"
+            fullWidth
+            type="submit"
+            disabled={loading || stripeSubmitting}
+            endIcon={<ArrowForwardIcon sx={{ fontSize: 17 }} />}
+            sx={{ mt: 2.75, ...pillSx }}
+          >
+            {stripeSubmitting ? 'Processing...' : 'Continue to Payment'}
+          </Button>
+        )}
+      </aside>
+    </div>
+  </div>
+</div>
         {/* ── STRIPE card entry step ── */}
       
               <Dialog

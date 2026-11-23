@@ -17,6 +17,8 @@ import { useSelector } from 'react-redux';
 
 import RelatedProducts from 'src/components/_main/product/Relatedproducts';
 
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
+
 // ── Human-readable labels for flat additionalDetails fields ──
 const DETAIL_LABELS = {
   packageLength: 'Package Length',
@@ -64,6 +66,7 @@ export default function ProductDetailPage({ params }) {
   const [fedexRates, setFedexRates]   = useState([]);
   const [ratesLoading, setRatesLoading] = useState(false);
   const [detectedCountryCode, setDetectedCountryCode] = useState(null);
+  const [descOpen, setDescOpen] = useState(false);
 
   // ── fetchFedexRates — defined FIRST before any useEffect ──
 const fetchFedexRates = useCallback(async (destCountryCode, destZip = '') => {
@@ -169,7 +172,17 @@ const goTo = (dir) => {
 
   const ad = data.additionalDetails || {};
 
+  const PACKAGE_KEYS = ['packageLength', 'packageWidth', 'packageHeight', 'packageWeight', 'dimensionUnit', 'weightUnit'];
+
+  const packageItems = [
+    { label: 'Length', value: ad.packageLength, unit: ad.dimensionUnit },
+    { label: 'Width', value: ad.packageWidth, unit: ad.dimensionUnit },
+    { label: 'Height', value: ad.packageHeight, unit: ad.dimensionUnit },
+    { label: 'Weight', value: ad.packageWeight, unit: ad.weightUnit },
+  ].filter(({ value }) => value !== undefined && value !== '' && value !== null);
+
   const flatDetails = Object.entries(DETAIL_LABELS)
+    .filter(([key]) => !PACKAGE_KEYS.includes(key))
     .map(([key, label]) => ({ label, value: ad[key] }))
     .filter(({ value }) => value !== undefined && value !== '' && value !== null);
 
@@ -189,17 +202,16 @@ const goTo = (dir) => {
     <Container maxWidth="xl" sx={{ py: 3 }}>
 
       {/* BREADCRUMB */}
-      <Stack direction="row" alignItems="center" spacing={0.75} mb={2.5} flexWrap="wrap"
-        sx={{ fontSize: 12, color: 'text.secondary' }}>
+      <Stack direction="row" alignItems="center" spacing={0.75} mb="23px" flexWrap="wrap"
+        sx={{ fontSize: 11, color: '#70818c' }}>
         {[data.category?.name, data.subCategory?.name, data.childCategory?.name]
           .filter(Boolean)
           .map((name, i, arr) => (
             <React.Fragment key={name}>
-              <Typography variant="caption" color={i === arr.length - 1 ? 'text.primary' : 'text.secondary'}
-                fontWeight={i === arr.length - 1 ? 500 : 400}>
+              <Typography sx={{ fontSize: 11, color: i === arr.length - 1 ? '#3e5667' : '#70818c', fontWeight: i === arr.length - 1 ? 500 : 400 }}>
                 {name}
               </Typography>
-              {i < arr.length - 1 && <ChevronRightIcon sx={{ fontSize: 14, color: 'text.disabled' }} />}
+              {i < arr.length - 1 && <ChevronRightIcon sx={{ fontSize: 11, color: '#70818c' }} />}
             </React.Fragment>
           ))}
       </Stack>
@@ -208,10 +220,10 @@ const goTo = (dir) => {
 
         {/* ════════ LEFT — GALLERY ════════ */}
         <Grid size={{ xs: 12, md: 6.5 }}>
-          <Box sx={{ display: 'grid', gridTemplateColumns: '72px minmax(0, 1fr)', gap: 1.5, alignItems: 'start' }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: '66px minmax(0, 1fr)', gap: '10px 12px', alignItems: 'start' }}>
 
             {/* thumbnails */}
-            <Stack spacing={1.25}>
+            <Stack spacing="10px">
               {galleryImages.map((img, i) => {
                 const active = selectedImage === img.url;
                 return (
@@ -219,28 +231,28 @@ const goTo = (dir) => {
                     key={i}
                     onClick={() => setSelectedImage(img.url)}
                     sx={{
-                      border: '1.5px solid',
-                      borderColor: active ? '#ed9b7d' : 'divider',
-                      borderRadius: '11px',
-                      p: 0.5,
+                      border: '1px solid',
+                      borderColor: active ? '#c56c50' : '#e0e6ea',
+                      borderRadius: '8px',
+                      p: '4px 4px 6px',
                       cursor: 'pointer',
                       bgcolor: '#fff',
                       textAlign: 'center',
-                      boxShadow: active ? '0 0 0 1px #ed9b7d' : 'none',
+                      boxShadow: active ? '0 0 0 1px #c56c50' : 'none',
                       transition: 'all .15s',
                     }}
                   >
-                    <Box sx={{ bgcolor: '#f5f5f5', borderRadius: '8px', overflow: 'hidden', lineHeight: 0 }}>
+                    <Box sx={{ bgcolor: '#f5f5f5', borderRadius: '4px', overflow: 'hidden', lineHeight: 0 }}>
                       <Image
                         src={getAssetUrl(img.url)}
                         width={70}
                         height={70}
                         alt=""
-                        style={{ width: '100%', height: 'auto', aspectRatio: '1', objectFit: 'cover' }}
+                        style={{ width: '100%', height: 58, objectFit: 'cover' }}
                       />
                     </Box>
                     {(img.label || img.alt) && (
-                      <Typography variant="caption" sx={{ fontSize: 11, display: 'block', mt: 0.25 }}>
+                      <Typography sx={{ fontSize: 11, lineHeight: 1.4, display: 'block', mt: '6px' }}>
                         {img.label || img.alt}
                       </Typography>
                     )}
@@ -286,6 +298,8 @@ const goTo = (dir) => {
                     px: 1.25, py: 0.75, fontSize: 11, color: '#3d505e', pointerEvents: 'none',
                   }}>
                     {selectedIndex + 1} / {galleryImages.length}
+                    {(galleryImages[selectedIndex]?.label || galleryImages[selectedIndex]?.alt) &&
+                      ` · ${galleryImages[selectedIndex]?.label || galleryImages[selectedIndex]?.alt}`}
                   </Box>
                 </>
               )}
@@ -299,7 +313,7 @@ const goTo = (dir) => {
 
             {/* BRAND */}
             {data.isBranded && data.brand?.name && (
-              <Typography sx={{ fontSize: 11, fontWeight: 700, letterSpacing: '1.4px', color: '#657989', mb: 0.75 }}>
+              <Typography sx={{ fontSize: 12, fontWeight: 700, letterSpacing: '2.2px', color: '#657989', mb: 0.75 }}>
                 {data.brand.name.toUpperCase()}
               </Typography>
             )}
@@ -310,9 +324,9 @@ const goTo = (dir) => {
             </Typography>
 
             {/* RATING */}
-            <Stack direction="row" spacing={1} alignItems="center" mb={2}>
+            <Stack direction="row" spacing={1} alignItems="center" mb="22px">
               <StarRating rating={totalRating} />
-              <Typography variant="body2" color="text.secondary" fontSize={12}>
+              <Typography variant="body2" sx={{ fontSize: 11, color: '#74828d' }}>
                 {totalRating > 0 ? totalRating.toFixed(1) : 'No ratings yet'}
                 {totalReviews > 0 && ` (${totalReviews} review${totalReviews !== 1 ? 's' : ''})`}
               </Typography>
@@ -344,10 +358,10 @@ const goTo = (dir) => {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-            gap: { xs: 4, md: 7.5 },
+            gridTemplateColumns: { xs: '1fr', md: allSpecifics.length > 0 ? '1fr 1fr' : '1fr' },
+            gap: { xs: 4, md: '60px' },
             alignItems: 'start',
-            mt: 5, pt: 5,
+            mt: '39px', pt: '44px',
             borderTop: '1px solid',
             borderColor: 'divider',
           }}
@@ -357,23 +371,56 @@ const goTo = (dir) => {
               <Typography sx={{ fontSize: 10, fontWeight: 600, letterSpacing: '1px', color: '#768995' }}>
                 THE DETAILS
               </Typography>
-              <Typography sx={{ fontSize: 24, fontWeight: 600, lineHeight: 1.25, letterSpacing: '-0.5px', mt: 1.25, mb: 2 }}>
+              <Typography sx={{ fontSize: { xs: 24, md: 29 }, fontWeight: 600, lineHeight: 1.2, letterSpacing: '-0.7px', mt: '11px', mb: '17px' }}>
                 Product Description
               </Typography>
-              <Typography sx={{ fontSize: 13, lineHeight: 1.9, color: '#687b89', maxWidth: 480 }}>
+              <Typography
+                sx={{
+                  fontSize: 13,
+                  lineHeight: 1.9,
+                  color: '#687b89',
+                  whiteSpace: 'pre-line',
+                  overflowWrap: 'anywhere',
+                  maxWidth: allSpecifics.length > 0 ? 480 : 720,
+                  ...(!descOpen && data.description.length > 500
+                    ? { display: '-webkit-box', WebkitLineClamp: 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' }
+                    : {}),
+                }}
+              >
                 {data.description}
               </Typography>
+
+              {data.description.length > 500 && (
+                <Typography
+                  component="button"
+                  type="button"
+                  onClick={() => setDescOpen((v) => !v)}
+                  sx={{
+                    mt: 1,
+                    p: 0,
+                    border: 0,
+                    background: 'none',
+                    cursor: 'pointer',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: '#b64e39',
+                    '&:hover': { textDecoration: 'underline' },
+                  }}
+                >
+                  {descOpen ? 'Show less' : 'Read more'}
+                </Typography>
+              )}
             </Box>
           ) : <Box />}
 
           {allSpecifics.length > 0 && (
             <Box>
               <Typography sx={{ fontSize: 17, fontWeight: 600 }}>Item specifics</Typography>
-              <Box sx={{ mt: 1.5, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, columnGap: 3 }}>
+              <Box sx={{ mt: '12px', display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, columnGap: '24px' }}>
                 {allSpecifics.map(({ label, value }, i) => (
-                  <Box key={i} sx={{ py: 1.25, borderBottom: '1px solid', borderColor: 'divider' }}>
+                  <Box key={i} sx={{ py: '10px', borderBottom: '1px solid #e9eef2' }}>
                     <Typography sx={{ fontSize: 10, color: '#7c8b96' }}>{label}</Typography>
-                    <Typography sx={{ fontSize: 12.5, fontWeight: 500, color: 'text.primary', mt: 0.25 }}>
+                    <Typography sx={{ fontSize: 12, fontWeight: 500, color: '#3e5667', mt: '3px' }}>
                       {value}
                     </Typography>
                   </Box>
@@ -381,6 +428,43 @@ const goTo = (dir) => {
               </Box>
             </Box>
           )}
+        </Box>
+      )}
+            {/* ════════ PACKAGING & WEIGHT ════════ */}
+      {packageItems.length > 0 && (
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', md: 'row' },
+            alignItems: { xs: 'flex-start', md: 'center' },
+            justifyContent: 'space-between',
+            gap: { xs: '19px', md: '30px' },
+            p: { xs: '19px', md: '21px 24px' },
+            bgcolor: '#f5f8fa',
+            borderRadius: '13px',
+            mt: '27px',
+          }}
+        >
+          <Stack direction="row" spacing="12px" alignItems="center">
+            <Inventory2OutlinedIcon sx={{ fontSize: 24, color: '#7a919f' }} />
+            <Box>
+              <Typography sx={{ fontSize: 13, fontWeight: 600 }}>Packaging & weight</Typography>
+              <Typography sx={{ fontSize: 10, color: '#798c99', mt: '3px' }}>
+                Package measurements, not product measurements
+              </Typography>
+            </Box>
+          </Stack>
+
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: `repeat(${packageItems.length}, auto)` }, gap: { xs: '17px', md: '35px' } }}>
+            {packageItems.map(({ label, value, unit }) => (
+              <Box key={label}>
+                <Typography sx={{ fontSize: 10, color: '#7b8c97' }}>{label}</Typography>
+                <Typography sx={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.3px', mt: '3px', whiteSpace: 'nowrap' }}>
+                  {value}{unit ? ` ${unit}` : ''}
+                </Typography>
+              </Box>
+            ))}
+          </Box>
         </Box>
       )}
 
