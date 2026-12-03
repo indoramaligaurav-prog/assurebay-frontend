@@ -46,6 +46,24 @@ import OrdersDrawer from '@/components/_main/profile/orders-drawer';
 
 const MobileBar = dynamic(() => import('@/layout/_main/mobile-bar'));
 
+const PAGE_WIDTH = 1264;                       // design's content width
+const EDGE = 'clamp(16px, 4vw, 44px)';
+const BODY = '#4a4240';
+const CORAL = '#c74735';
+const hover = { '&:hover': { color: CORAL } };
+
+const Ico = ({ size = 18, sw = 1.7, children }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor"
+    strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}>
+    {children}
+  </svg>
+);
+
+const utilityLink = {
+  display: 'inline-flex', alignItems: 'center', minHeight: 34, fontSize: 13,
+  color: BODY, textDecoration: 'none', whiteSpace: 'nowrap', ...hover,
+};
+
 export default function Navbar({ branding, categories = [] }) {
   const { checkout } = useSelector(({ product }) => product);
   const isMobile = useMediaQuery('(max-width:992px)');
@@ -55,6 +73,7 @@ const router = useRouter();
 const searchParams = useSearchParams();
 
 const hideSearch = pathname === '/';
+const isDashboard = pathname.startsWith('/profile'); // your account-area route; adds the 190px sidebar-aligned column
 
 const [searchQuery, setSearchQuery] = React.useState(
   searchParams.get('q') || ''
@@ -272,255 +291,145 @@ const handleCloseCategories = () => {
               : 'transform .5s cubic-bezier(.22,1,.36,1), opacity .4s ease, box-shadow .4s ease'
         }}
       >
-  <Container maxWidth="xl">
-    {/* ROW 1 */}
-    <Stack
-  direction="row"
-  alignItems="center"
-  justifyContent="space-between"
-  spacing={{ xs: 1, md: 3 }}
-  sx={{
-  pt: { xs: 1.5, sm: 2.375 },
-  pb: { xs: 0.375, sm: 1.125 },
-  minHeight: 72,
-}}
->
+ <Box sx={{ width: `calc(100% - 2 * ${EDGE})`, maxWidth: PAGE_WIDTH, mx: 'auto' }}>
+  {/* ROW 1 */}
   <Box
-  sx={{
-    width: { xs: 110, sm: 140 },
-    minWidth: { xs: 110, sm: 140 },
-    height: { xs: 34, sm: 44 },
-    flexShrink: 0,
-    display: 'flex',
-    alignItems: 'center',
-
-    '& a': {
-      display: 'flex',
+    sx={{
+      display: 'grid',
+      gridTemplateColumns: {
+        xs: 'minmax(0,1fr) auto',
+        md: `${isDashboard ? '190px' : 'max-content'} minmax(0,1fr) max-content`,
+      },
+      columnGap: 'clamp(12px, 1.4vw, 20px)',
       alignItems: 'center',
-      width: '100%',
-      height: '100%',
-    },
-
-    '& img, & svg': {
-      display: 'block',
-      width: '100%',
-      maxWidth: '100%',
-      height: 'auto',
-      maxHeight: { xs: 27, sm: 34 },
-      objectFit: 'contain',
-      objectPosition: 'left center',
-    },
-  }}
->
-  <Logo branding={branding} />
-</Box>
-
-  {!hideSearch && (
+      minHeight: 63,
+      pt: '4px',
+    }}
+  >
+    {/* logo */}
     <Box
-      component="form"
-      onSubmit={handleSearch}
       sx={{
-        display: { xs: 'none', md: 'flex' },
-        alignItems: 'center',
-        flex: 1,
-        maxWidth: 560,
-        height: 46,
-        mx: { md: 2, lg: 5 },
-        px: 1,
-        border: '1px solid #E3E5E8',
-        borderRadius: '50px',
-        bgcolor: '#F8F9FA',
-        transition: 'border-color 0.2s, box-shadow 0.2s',
-        '&:focus-within': {
-          borderColor: '#C74735',
-          boxShadow: '0 0 0 3px rgba(199,71,53,0.08)'
-        }
+        width: { xs: 106, md: 118 }, minHeight: 44, display: 'flex', alignItems: 'center',
+        '& a': { display: 'flex', alignItems: 'center', width: '100%' },
+        '& img, & svg': { display: 'block', width: '100%', height: 'auto', objectFit: 'contain', objectPosition: 'left center' },
       }}
     >
-      <InputBase
-        value={searchQuery}
-        onChange={(event) => setSearchQuery(event.target.value)}
-        placeholder="Search products, brands and more..."
-        inputProps={{ 'aria-label': 'Search products' }}
-        sx={{
-          flex: 1,
-          pl: 2,
-          fontSize: 13.5,
-          color: '#292322'
-        }}
-      />
+      <Logo branding={branding} />
+    </Box>
 
-      <IconButton
-        type="submit"
-        aria-label="Search"
+    {/* search */}
+    {!hideSearch && (
+      <Box
+        component="form" onSubmit={handleSearch} role="search"
         sx={{
-          width: 36,
-          height: 36,
-          bgcolor: '#C74735',
-          color: '#fff',
-          '&:hover': { bgcolor: '#A93B2C' }
+          display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: '8px',
+          width: '100%', maxWidth: 560, height: 40, py: '3px', pl: '19px', pr: '5px',
+          bgcolor: '#f8f9fa', border: '1px solid #e0e4e7', borderRadius: '25px',
+          '&:focus-within': { borderColor: '#ee654f', boxShadow: '0 0 0 2px #ee654f33' },
         }}
       >
-        <SearchIcon fontSize="small" />
-      </IconButton>
-    </Box>
-  )}
+        <InputBase
+          fullWidth value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search products, brands and more…"
+          inputProps={{ 'aria-label': 'Search products' }}
+          sx={{ fontSize: 13, '& input::placeholder': { color: '#8c99a4', opacity: 1 } }}
+        />
+        <IconButton type="submit" aria-label="Search"
+          sx={{ width: 31, height: 31, bgcolor: CORAL, color: '#fff', '&:hover': { bgcolor: '#b33d2e' } }}>
+          <Ico size={16} sw={2}><circle cx="10.8" cy="10.8" r="6.9" /><path d="m16 16 5 5" /></Ico>
+        </IconButton>
+      </Box>
+    )}
 
-  <Stack
-    direction="row"
-    alignItems="center"
-    spacing={{ xs: 1, md: 2.5 }}
-    sx={{ flexShrink: 0 }}
-  >
-        <Box
-  sx={{
-    display: { xs: 'none', sm: 'flex' },
-    alignItems: 'center',
-    gap: 1.25,
+    {/* tools */}
+    <Stack direction="row" alignItems="center"
+      sx={{ gridColumn: { xs: 2, md: 3 }, gap: { xs: '4px', md: '16px' }, color: BODY }}>
+      <Box
+        sx={{
+          display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: '16px',
+          '& svg': { width: '20px !important', height: '20px !important' },
+          '& button, & a': { minWidth: 48, minHeight: 44, p: '0 !important', gap: '4px', color: BODY, '&:hover': { color: CORAL, bgcolor: 'transparent' } },
+          '& .MuiTypography-root': { fontSize: '12px', lineHeight: 1.15 },
+        }}
+      >
+        <MessagesWidget />
+        <WishlistWidget />
+        <CartWidget checkout={checkout} />
+      </Box>
 
-    '& svg': {
-      width: '16px !important',
-      height: '16px !important',
-      strokeWidth: 1.6,
-    },
-
-    '& button': {
-      minWidth: 'unset',
-      padding: '4px 6px',
-    },
-
-    '& .MuiTypography-root': {
-      fontSize: '10px',
-      lineHeight: 1.4,
-    },
-  }}
->
-  <MessagesWidget />
-  <WishlistWidget />
-  <CartWidget checkout={checkout} />
-</Box>
-        {/* currency trigger */}
-      <Box onClick={() => setDialogOpen(true)}
-        sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', cursor: 'pointer',
-              userSelect: 'none', color: '#4a4240', '&:hover': { color: '#c74735' } }}>
-        <PublicOutlinedIcon sx={{ fontSize: 22 }} />
-        <Box sx={{ display: 'flex', alignItems: 'center', fontSize: 12, lineHeight: '14px' }}>
+      <Box
+        component="button" type="button" onClick={() => setDialogOpen(true)}
+        aria-label="Delivery destination and currency"
+        sx={{
+          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+          gap: '4px', minWidth: 48, minHeight: 44, p: 0, border: 0, bgcolor: 'transparent',
+          font: 'inherit', fontSize: 12, lineHeight: 1.15, color: BODY, cursor: 'pointer',
+          whiteSpace: 'nowrap', ...hover,
+        }}
+      >
+        <Ico size={20}><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" /></Ico>
+        <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
           {detecting ? '···' : currencyLabel}
-          <KeyboardArrowDownIcon sx={{ fontSize: 14, opacity: 0.5 }} />
+          <Ico size={9}><path d="m6 9 6 6 6-6" /></Ico>
         </Box>
       </Box>
 
-       <UserSelect />
-      </Stack>
+      <UserSelect />
     </Stack>
+  </Box>
 
-    {/* ROW 2 (desktop only) */}
-    <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        sx={{
-          display: { xs: 'none', md: 'flex' },
-          pb: 1,
-          '& a': {
-            fontSize: '12px',
-          },
-        }}
-      >
-     {/* ALL CATEGORIES BUTTON */}
-<Button
-  onClick={handleOpenCategories}
-  startIcon={<MenuIcon />}
-  endIcon={<KeyboardArrowDownIcon />}
-  sx={{
-    color: '#c74735',
-    textTransform: 'none',
-    fontSize: 14,
-    fontWeight: 400,
-    '&:hover': {
-      bgcolor: '#fff4ee',
-    },
-  }}
->
-  All categories
-</Button>
+  {/* ROW 2 (desktop only) */}
+  <Box
+    sx={{
+      display: { xs: 'none', md: 'flex' }, alignItems: 'center', justifyContent: 'space-between',
+      columnGap: 'clamp(12px, 1.4vw, 20px)', minHeight: 43, pb: '4px', color: BODY,
+    }}
+  >
+    <Box
+      component="button" type="button" onClick={handleOpenCategories} aria-label="All categories"
+      sx={{
+        display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: 40, px: '8px',
+        border: 0, bgcolor: 'transparent', font: 'inherit', fontSize: 14, color: BODY,
+        cursor: 'pointer', whiteSpace: 'nowrap', ...hover,
+      }}
+    >
+      <Ico size={18}><path d="M3 6h18M3 12h18M3 18h18" /></Ico>
+      <span>All categories</span>
+      <Ico size={12}><path d="m6 9 6 6 6-6" /></Ico>
+    </Box>
 
-{/* CATEGORIES MEGA MENU */}
-<Popover
+    <Popover
   open={Boolean(anchorEl)}
   anchorEl={anchorEl}
   onClose={handleCloseCategories}
-  anchorOrigin={{
-    vertical: 'bottom',
-    horizontal: 'left',
-  }}
-  transformOrigin={{
-    vertical: 'top',
-    horizontal: 'left',
-  }}
+  anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+  transformOrigin={{ vertical: 'top', horizontal: 'left' }}
   slotProps={{
-  paper: {
-    sx: {
-      mt: 1,
-      width: {
-        xs: 'calc(100vw - 24px)',
-        md: 'min(1450px, calc(100vw - 48px))',
+    paper: {
+      sx: {
+        mt: 1,
+        width: { xs: 'calc(100vw - 24px)', md: 'min(1450px, calc(100vw - 48px))' },
+        maxWidth: 'calc(100vw - 24px)',
+        height: { xs: 'calc(100dvh - 120px)', md: 'min(600px, calc(100dvh - 120px))' },
+        maxHeight: 'calc(100dvh - 120px)',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        borderRadius: '18px',
+        border: '1px solid #f0d7c9',
+        boxShadow: '0 20px 55px rgba(65, 40, 25, 0.13)',
+        bgcolor: '#fff',
       },
-      maxWidth: 'calc(100vw - 24px)',
-      height: {
-        xs: 'calc(100dvh - 120px)',
-        md: 'min(600px, calc(100dvh - 120px))',
-      },
-      maxHeight: 'calc(100dvh - 120px)',
-      overflow: 'hidden',
-      display: 'flex',
-      flexDirection: 'column',
-      borderRadius: '18px',
-      border: '1px solid #f0d7c9',
-      boxShadow: '0 20px 55px rgba(65, 40, 25, 0.13)',
-      bgcolor: '#fff',
     },
-  },
-}}
->
-  <Box
-  sx={{
-    p: { xs: 2, md: 3 },
-    display: 'flex',
-    flexDirection: 'column',
-    flex: 1,
-    minHeight: 0,
-    overflow: 'hidden',
   }}
 >
+  <Box sx={{ p: { xs: 2, md: 3 }, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
     {/* HEADER */}
-    <Stack
-      direction="row"
-      alignItems="center"
-      justifyContent="space-between"
-      sx={{ mb: 2 , flexShrink: 0}}
-    >
-      <Typography
-        sx={{
-          fontSize: 20,
-          fontWeight: 650,
-          color: '#302a27',
-        }}
-      >
-        All categories
-      </Typography>
-
-      <IconButton
-        onClick={handleCloseCategories}
-        size="small"
-        aria-label="Close categories"
-        sx={{
-          bgcolor: '#faf5f1',
-          '&:hover': {
-            bgcolor: '#f6e8df',
-          },
-        }}
-      >
+    <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2, flexShrink: 0 }}>
+      <Typography sx={{ fontSize: 20, fontWeight: 650, color: '#302a27' }}>All categories</Typography>
+      <IconButton onClick={handleCloseCategories} size="small" aria-label="Close categories"
+        sx={{ bgcolor: '#faf5f1', '&:hover': { bgcolor: '#f6e8df' } }}>
         <CloseIcon fontSize="small" />
       </IconButton>
     </Stack>
@@ -530,88 +439,43 @@ const handleCloseCategories = () => {
     {/* CATEGORY CONTENT */}
     <Box
       sx={{
-  display: 'grid',
-  gridTemplateColumns: {
-    xs: '1fr',
-    md: '232px minmax(0, 1fr)',
-  },
-  gap: { xs: 2, md: 2.5 },
-  mt: 2,
-  flex: 1,
-  minHeight: 0,
-  overflow: 'hidden',
-}}
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', md: '232px minmax(0, 1fr)' },
+        gap: { xs: 2, md: 2.5 },
+        mt: 2, flex: 1, minHeight: 0, overflow: 'hidden',
+      }}
     >
       {/* LEFT: PARENT CATEGORIES */}
       <Box
         sx={{
-  overflowY: 'auto',
-  overflowX: 'hidden',
-  minHeight: 0,
-  pr: { md: 2 },
-  borderRight: {
-    md: '1px solid #eadfd8',
-  },
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 0.5,
-  overscrollBehavior: 'contain',
-  scrollbarWidth: 'thin',
-}}
+          overflowY: 'auto', overflowX: 'hidden', minHeight: 0, pr: { md: 2 },
+          borderRight: { md: '1px solid #eadfd8' },
+          display: 'flex', flexDirection: 'column', gap: 0.5,
+          overscrollBehavior: 'contain', scrollbarWidth: 'thin',
+        }}
       >
         {categories?.map((category) => {
-          const isActive =
-            activeCategory?._id === category._id;
-
+          const isActive = activeCategory?._id === category._id;
           return (
             <Box
-              key={category._id}
-              component="button"
-              type="button"
+              key={category._id} component="button" type="button"
               onMouseEnter={() => setActiveCategory(category)}
               onFocus={() => setActiveCategory(category)}
               onClick={() => setActiveCategory(category)}
               sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                width: '100%',
-                minHeight: 48,
-                px: 1.5,
-                py: 1.25,
-                border: 0,
-                borderRadius: '11px',
-                textAlign: 'left',
-                fontFamily: 'inherit',
-                fontSize: 13,
-                cursor: 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                width: '100%', minHeight: 48, px: 1.5, py: 1.25, border: 0, borderRadius: '11px',
+                textAlign: 'left', fontFamily: 'inherit', fontSize: 13, cursor: 'pointer',
                 color: isActive ? '#c74735' : '#38312e',
                 bgcolor: isActive ? '#fff0e6' : 'transparent',
                 transition: 'background-color 0.2s ease',
-                '&:hover': {
-                  bgcolor: '#fff4ed',
-                  color: '#c74735',
-                },
+                '&:hover': { bgcolor: '#fff4ed', color: '#c74735' },
               }}
             >
-              <Typography
-                component="span"
-                sx={{
-                  fontSize: 13,
-                  fontWeight: isActive ? 600 : 400,
-                }}
-              >
+              <Typography component="span" sx={{ fontSize: 13, fontWeight: isActive ? 600 : 400 }}>
                 {category.name}
               </Typography>
-
-              <ArrowForwardIcon
-                sx={{
-                  fontSize: 16,
-                  color: '#a98a78',
-                  flexShrink: 0,
-                  transform: 'rotate(0deg)',
-                }}
-              />
+              <ArrowForwardIcon sx={{ fontSize: 16, color: '#a98a78', flexShrink: 0 }} />
             </Box>
           );
         })}
@@ -620,161 +484,83 @@ const handleCloseCategories = () => {
       {/* RIGHT: SUBCATEGORIES AND CHILD CATEGORIES */}
       <Box
         sx={{
-          overflowY: 'auto',
-          overflowX: 'hidden',
-          minHeight: 0,
-          pr: { md: 2 },
-          borderRight: {
-            md: '1px solid #eadfd8',
-          },
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 0.5,
-          overscrollBehavior: 'contain',
-          scrollbarWidth: 'thin',
+          overflowY: 'auto', overflowX: 'hidden', minHeight: 0, pr: { md: 2 },
+          borderRight: { md: '1px solid #eadfd8' },
+          display: 'flex', flexDirection: 'column', gap: 0.5,
+          overscrollBehavior: 'contain', scrollbarWidth: 'thin',
         }}
       >
         {activeCategory && (
           <>
-            {/* ACTIVE PARENT CATEGORY TITLE */}
-            <Stack
-              direction="row"
-              alignItems="center"
-              justifyContent="space-between"
-              sx={{ mb: 2.5, gap: 1 }}
-            >
+            <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2.5, gap: 1 }}>
               <Typography
                 component={NextLink}
                 href={`/products?category=${activeCategory.slug}`}
                 onClick={handleCloseCategories}
                 sx={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 1,
-                  fontSize: { xs: 17, md: 20 },
-                  fontWeight: 650,
-                  color: '#302a27',
-                  textDecoration: 'none',
-                  '&:hover': {
-                    color: '#c74735',
-                  },
+                  display: 'inline-flex', alignItems: 'center', gap: 1,
+                  fontSize: { xs: 17, md: 20 }, fontWeight: 650, color: '#302a27',
+                  textDecoration: 'none', '&:hover': { color: '#c74735' },
                 }}
               >
                 {activeCategory.name}
-
-                <ArrowForwardIcon
-                  sx={{
-                    fontSize: 17,
-                    transform: 'rotate(-45deg)',
-                    color: '#c74735',
-                  }}
-                />
+                <ArrowForwardIcon sx={{ fontSize: 17, transform: 'rotate(-45deg)', color: '#c74735' }} />
               </Typography>
-
-              <Typography
-                sx={{
-                  fontSize: 11,
-                  color: '#a28a7b',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {activeCategory.subCategories?.length || 0}{' '}
-                subcategories
+              <Typography sx={{ fontSize: 11, color: '#a28a7b', whiteSpace: 'nowrap' }}>
+                {activeCategory.subCategories?.length || 0} subcategories
               </Typography>
             </Stack>
 
-            {/* SUBCATEGORY GRID */}
             {activeCategory.subCategories?.length > 0 ? (
               <Box
                 sx={{
                   display: 'grid',
                   gridTemplateColumns: {
-                    xs: '1fr',
-                    sm: 'repeat(2, minmax(0, 1fr))',
-                    lg: 'repeat(3, minmax(0, 1fr))',
+                    xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))',
                   },
-                  columnGap: 2.5,
-                  rowGap: 3,
-                  pb: 2,
+                  columnGap: 2.5, rowGap: 3, pb: 2,
                 }}
               >
                 {activeCategory.subCategories.map((subCategory) => (
-                  <Box
-                    key={subCategory._id}
-                    sx={{ minWidth: 0 }}
-                  >
-                    {/* SUBCATEGORY TITLE */}
+                  <Box key={subCategory._id} sx={{ minWidth: 0 }}>
                     <Typography
                       component={NextLink}
                       href={`/products?category=${activeCategory.slug}&subcategory=${subCategory.slug}`}
                       onClick={handleCloseCategories}
                       sx={{
-                        display: 'block',
-                        mb: 0.8,
-                        fontSize: 13,
-                        fontWeight: 650,
-                        color: '#38312e',
-                        textDecoration: 'none',
-                        overflowWrap: 'anywhere',
-                        '&:hover': {
-                          color: '#c74735',
-                        },
+                        display: 'block', mb: 0.8, fontSize: 13, fontWeight: 650, color: '#38312e',
+                        textDecoration: 'none', overflowWrap: 'anywhere', '&:hover': { color: '#c74735' },
                       }}
                     >
                       {subCategory.name}
                     </Typography>
 
-                    {/* CHILD CATEGORY LIST */}
                     {subCategory.childCategories?.length > 0 ? (
                       <Stack spacing={0.9}>
-                        {subCategory.childCategories.map(
-                          (childCategory) => (
-                            <Typography
-                              key={childCategory._id}
-                              component={NextLink}
-                              href={`/products?category=${activeCategory.slug}&subcategory=${subCategory.slug}&childCategory=${childCategory.slug}`}
-                              onClick={handleCloseCategories}
-                              sx={{
-                                display: 'block',
-                                fontSize: 12,
-                                lineHeight: 1.7,
-                                color: '#615954',
-                                textDecoration: 'none',
-                                overflowWrap: 'anywhere',
-                                '&:hover': {
-                                  color: '#c74735',
-                                  textDecoration: 'underline',
-                                },
-                              }}
-                            >
-                              {childCategory.name}
-                            </Typography>
-                          )
-                        )}
+                        {subCategory.childCategories.map((childCategory) => (
+                          <Typography
+                            key={childCategory._id}
+                            component={NextLink}
+                            href={`/products?category=${activeCategory.slug}&subcategory=${subCategory.slug}&childCategory=${childCategory.slug}`}
+                            onClick={handleCloseCategories}
+                            sx={{
+                              display: 'block', fontSize: 12, lineHeight: 1.7, color: '#615954',
+                              textDecoration: 'none', overflowWrap: 'anywhere',
+                              '&:hover': { color: '#c74735', textDecoration: 'underline' },
+                            }}
+                          >
+                            {childCategory.name}
+                          </Typography>
+                        ))}
                       </Stack>
                     ) : (
-                      <Typography
-                        sx={{
-                          fontSize: 11,
-                          color: '#a28a7b',
-                        }}
-                      >
-                        No child categories
-                      </Typography>
+                      <Typography sx={{ fontSize: 11, color: '#a28a7b' }}>No child categories</Typography>
                     )}
                   </Box>
                 ))}
               </Box>
             ) : (
-              <Typography
-                sx={{
-                  py: 4,
-                  fontSize: 13,
-                  color: '#8b817b',
-                }}
-              >
-                No subcategories available.
-              </Typography>
+              <Typography sx={{ py: 4, fontSize: 13, color: '#8b817b' }}>No subcategories available.</Typography>
             )}
           </>
         )}
@@ -782,78 +568,36 @@ const handleCloseCategories = () => {
     </Box>
 
     {/* FOOTER */}
-    <Divider sx={{
-        mt: 1,
-        borderColor: '#eadfd8',
-        flexShrink: 0,
-      }} />
-
+    <Divider sx={{ mt: 1, borderColor: '#eadfd8', flexShrink: 0 }} />
     <Stack
       direction={{ xs: 'column', sm: 'row' }}
       alignItems={{ xs: 'stretch', sm: 'center' }}
-      justifyContent="space-between"
-      gap={1.5}
-      sx={{ pt: 2 ,flexShrink: 0,}}
+      justifyContent="space-between" gap={1.5} sx={{ pt: 2, flexShrink: 0 }}
     >
-      <Typography
-        sx={{
-          fontSize: 12,
-          color: '#a28a7b',
-        }}
-      >
+      <Typography sx={{ fontSize: 12, color: '#a28a7b' }}>
         Browse products by category, subcategory and child category.
       </Typography>
-
-  
     </Stack>
   </Box>
 </Popover>
 
-      <Stack direction="row" alignItems="center" spacing={3}>
+    <Stack direction="row" alignItems="center" sx={{ gap: '22px' }}>
+      <Box
+        sx={{
+          '& button, & a, & .MuiButton-root, & .MuiTypography-root': {
+            fontSize: 13, fontWeight: 400, textTransform: 'none', color: BODY,
+            minWidth: 0, minHeight: 34, p: 0, '&:hover': { color: CORAL, bgcolor: 'transparent' },
+          },
+        }}
+      >
         <OrdersDrawer />
-
-{[
-  ['Order tracking', '/order-tracking'],
-  ['Help & support', '/contact-us']
-].map(([label, href]) => (
-  <Typography
-    key={label}
-    component={NextLink}
-    href={href}
-    sx={{
-  fontSize: 10,
-  color: '#594b42',
-  textDecoration: 'none',
-  whiteSpace: 'nowrap',
-  '&:hover': {
-    color: '#c74735',
-  },
-}}
-  >
-    {label}
-  </Typography>
-))}
-        <Button component={NextLink} href="/seller-register" /* copy the href SellerWidget uses */
-          sx={{
-              color: '#c74735',
-              borderRadius: '40px',
-              textTransform: 'none',
-              px: 2,
-              py: 1,
-              fontSize: 12,
-              fontWeight: 500,
-              minHeight: 40,
-              border: '1px solid #e3b09e',
-              bgcolor: '#fffaf7',
-              '&:hover': {
-                bgcolor: '#fff1e8',
-              },
-            }}>
-          Sell on Wreeo
-        </Button>
-      </Stack>
+      </Box>
+      <Box component={NextLink} href="/order-tracking" sx={utilityLink}>Order tracking</Box>
+      <Box component={NextLink} href="/contact-us" sx={utilityLink}>Help &amp; support</Box>
+      <Box component={NextLink} href="/seller-register" sx={utilityLink}>Sell on Wreeo</Box>
     </Stack>
-  </Container>
+  </Box>
+</Box>
 </AppBar>
       </Box>
 

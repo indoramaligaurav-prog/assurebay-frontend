@@ -73,16 +73,6 @@ export default function HeroSearch({ categories = [] }) {
             </Button>
           </Stack>
         </Box>
-
-        <Stack direction="row" justifyContent="center" alignItems="center" gap={1.5} flexWrap="wrap" sx={{ mt: 2.5, fontSize: 13, color: '#716b68' }}>
-          <span>Try searching</span>
-          {SUGGESTIONS.map((s) => (
-            <Box key={s} component={NextLink} href={`/products?search=${encodeURIComponent(s)}`}
-              sx={{ color: '#4a4240', textDecoration: 'underline', textDecorationColor: '#ccb2a3', textUnderlineOffset: '4px' }}>
-              {s}
-            </Box>
-          ))}
-        </Stack>
       </Container>
     </Box>
   );

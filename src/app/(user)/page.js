@@ -13,6 +13,8 @@ import SubscriptionModal from 'src/components/_main/home/subscription';
 import { formatPrice } from '@/utils/formatPrice';
 import HeroSearch from '@/components/_main/home/hero-search';
 
+import HomeCategoryProducts from '@/components/_main/home/home-category-products';
+
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import DiscountIcon from "@mui/icons-material/Discount";
 import LocalShippingIcon from "@mui/icons-material/LocalShipping";
@@ -150,84 +152,40 @@ const posts = [
   return (
     <Stack >
       <HeroSearch categories={allCategories?.data || []} />
-        <Box
-       sx={{
-         background: '#fff',
-         pb: 4,
-         textAlign: 'center',
-       }} ><GoodPlace  /> </Box>
-          <ProductList 
-        title="Recently Viewed Products"
-        path="?featured=true"
-        data={featuredProducts?.data || []}
-      />
+
+      <HomeCategoryProducts
+      categories={allCategories?.data || []}
+      products={featuredProducts?.data || []}
+    />
+   
+      
 <Marketplace categories={allCategories?.data || []} products={products?.data || []} />
 
 
- {/* <Box sx={{ py: 2, }}>
-  <Stack
-    direction="row"
-    flexWrap="wrap"
-    justifyContent="center"
-    spacing={3}
-  >
-    {features.map((item, index) => (
-      <Stack
-        key={index}
-        direction="row"
-        spacing={2}
-        alignItems="center"
-        sx={{
-          width: {
-            xs: "100%",   // 1 column
-            sm: "48%",    // 2 column
-            md: "30%",    // 3 column
-            lg: "23%",    // 4 column ✅
-          },
-        }}
-      >
-        {item.icon}
 
-        <Stack>
-          <Typography variant="subtitle1" fontWeight="bold">
-            {item.title}
-          </Typography>
-
-          <Typography variant="body2" color="text.secondary">
-            {item.description}
-          </Typography>
-        </Stack>
-      </Stack>
-    ))}
-  </Stack>
-</Box> */}
-   
-  
-
-        
-    
-      {/* <ProductList 
-        title="Featured Products"
-        description="Discover a curated selection of our most loved products — handpicked for quality, popularity, and style."
-        path="?featured=true"
-        data={featuredProducts?.data || []}
-      /> */}
-
-<Box sx={{ borderTop: 1, borderColor: "#ccc", margin:"0 30px" }} />
-      <ProductList
-        title="Best Selling Products"
-        description="Special products in this month"
-        path="?top=1"
-        data={bestSellingProducts?.data || []}
-      />
-  
+<Box
+  sx={{
+    width: '100%',
+    maxWidth: '1320px',
+    mx: 'auto',
+    px: { xs: 2, md: 3 },
+    boxSizing: 'border-box',
+    overflow: 'hidden'
+  }}
+>
+  <ProductList
+    title="Best Selling Products"
+    description=""
+    path="?top=1"
+    data={bestSellingProducts?.data || []}
+  />
+</Box>
 
 
       {Boolean(reviews?.data.length) && <Testimonials data={reviews?.data} />}
      
         
-       {/* <WhyUs /> */}
-      {/* <SubscriptionModal /> */}
+  
     </Stack>
   );
 }
