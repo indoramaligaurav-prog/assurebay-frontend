@@ -5,29 +5,23 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams, useRouter } from 'next/navigation';
 
 import { Box, Stack, Typography, Button, Pagination, Skeleton } from '@mui/material';
-import { ArrowForward, ShoppingBagOutlined, Inventory2Outlined } from '@mui/icons-material';
+import { ShoppingBagOutlined, Inventory2Outlined } from '@mui/icons-material';
+import { FiSearch } from 'react-icons/fi';
 
 import * as api from 'src/services';
 
-const ACCENT = '#B64E39';
-const ACCENT_HOVER = '#A44331';
-const INK = '#29333C';
-const MUTED = '#65727D';
-const LINE = '#E6EBEF';
+const INK = '#15171A';
+const MUTED = '#676D76';
+const LINE = '#E1E4E8';
+const NEUTRAL = '#F7F8FA';
+const BRAND = '#EC5800';
+const BRAND_FILL = '#F28748';
+const BRAND_FILL_HOVER = '#EF7632';
+const DELIVERED = '#18794E';
 
-/* ---------- helpers ---------- */
+/* ---------- helpers (same logic as before + returned / cancelled) ---------- */
 
-const getStatus = (item) => {
-  const status = (item?.vendorStatus || 'pending').toLowerCase();
-
-if (status === 'delivered') return { key: 'delivered', label: 'Delivered', color: '#376F54', bg: '#EDF5EE' };
-if (status === 'shipped') return { key: 'active', label: 'In transit', color: '#376F54', bg: '#EDF5EE' };
-  if (status === 'out_for_delivery') return { key: 'active', label: 'Out for delivery', color: '#3977A8', bg: '#EAF3FA' };
-  if (status === 'cancelled') return { key: 'closed', label: 'Cancelled', color: '#B54747', bg: '#FCEEEE' };
-  if (status === 'rejected') return { key: 'closed', label: 'Rejected', color: '#B54747', bg: '#FCEEEE' };
-
-  return { key: 'active', label: 'Processing', color: '#906337', bg: '#FBF2E4' };
-};
+const itemStatus = (item) => (item?.vendorStatus || 'pending').toLowerCase();
 
 const isOrderDelivered = (order) => {
   const items = order.items || [];
@@ -36,29 +30,38 @@ const isOrderDelivered = (order) => {
     : (order.status || '').toLowerCase() === 'delivered';
 };
 
+const isOrderCancelled = (order) => {
+  const items = order.items || [];
+  const dead = ['cancelled', 'rejected'];
+  return items.length
+    ? items.every((item) => dead.includes(itemStatus(item)))
+    : dead.includes((order.status || '').toLowerCase());
+};
+
+const isOrderReturned = (order) => (order.status || '').toLowerCase() === 'returned';
+
 const isOrderActive = (order) => {
+  if (isOrderReturned(order) || isOrderCancelled(order)) return false;
   const items = order.items || [];
 
   if (items.length) {
-    return items.some(
-      (item) => !['delivered', 'cancelled', 'rejected'].includes((item.vendorStatus || 'pending').toLowerCase())
-    );
+    return items.some((item) => !['delivered', 'cancelled', 'rejected'].includes(itemStatus(item)));
   }
 
   return !['delivered', 'cancelled', 'returned'].includes((order.status || '').toLowerCase());
 };
 
-// Order-level status shown in the chip: delivered if all delivered, otherwise first item still moving.
-const getOrderStatus = (order) => {
-  if (isOrderDelivered(order)) return getStatus({ vendorStatus: 'delivered' });
-  const items = order.items || [];
-  const moving = items.find((i) => getStatus(i).key === 'active') || items[0];
-  return getStatus(moving);
+// Heading shown at the top of the card body.
+const getOrderState = (order) => {
+  if (isOrderReturned(order)) return { key: 'returned', label: 'Returned' };
+  if (isOrderCancelled(order)) return { key: 'cancelled', label: 'Cancelled' };
+  if (isOrderDelivered(order)) return { key: 'delivered', label: 'Delivered' };
+  return { key: 'active', label: 'In progress' };
 };
 
-const formatShort = (date) =>
+const formatLong = (date) =>
   date
-    ? new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+    ? new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
     : '';
 
 const formatDay = (date) =>
@@ -69,6 +72,7 @@ const formatPrice = (amount, currency, conversionRate = 1) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: (currency || 'INR').toUpperCase(),
+      minimumFractionDigits: 0,
       maximumFractionDigits: 2
     }).format(Number(amount || 0) * Number(conversionRate || 1));
   } catch {
@@ -82,72 +86,89 @@ const getVariant = (variant) => {
   if (typeof variant === 'object') {
     return Object.entries(variant)
       .map(([key, value]) => `${key}: ${value}`)
-      .join(', ');
+      .join(' · ');
   }
   return '';
 };
 
-// Date line under each product. Adjust the field names to match your API.
-const getDateLine = (item) => {
-  const status = getStatus(item);
-  if (status.key === 'delivered') {
-    const d = item.deliveredAt || item.deliveredDate;
+// Status note on the right of the card body. Adjust the field names to match your API.
+const getStatusNote = (order, state) => {
+  const first = (order.items || [])[0] || {};
+  if (state.key === 'delivered') {
+    const d = first.deliveredAt || first.deliveredDate;
     return d ? `Delivered ${formatDay(d)}` : '';
   }
-  if (status.key === 'active') {
-    const d = item.expectedDelivery || item.estimatedDelivery || item.expectedDate;
-    return d ? `Expected ${formatDay(d)}` : '';
+  if (state.key === 'active') {
+    const d = first.expectedDelivery || first.estimatedDelivery || first.expectedDate;
+    const transit = ['shipped', 'out_for_delivery'].includes(itemStatus(first));
+    if (d) return `${transit ? 'In transit · ' : ''}Estimated arrival ${formatDay(d)}`;
+    return transit ? 'In transit' : 'Your seller is preparing this order.';
   }
   return '';
 };
 
 /* ---------- shared button styles ---------- */
 
-const pillButton = {
+const buttonBase = {
   textTransform: 'none',
-  fontWeight: 500,
-  fontSize: 11,
-  borderRadius: '22px',
-  minHeight: 40,
-  px: 1.75,
-  py: 1.1,
-  whiteSpace: 'nowrap',
-  boxShadow: 'none'
+  fontSize: 14,
+  fontWeight: 400,
+  borderRadius: '6px',
+  minHeight: 44,
+  px: 2,
+  boxShadow: 'none',
+  whiteSpace: 'nowrap'
 };
 
-const outlinedPill = {
-  ...pillButton,
+const outlinedButton = {
+  ...buttonBase,
   color: INK,
-  borderColor: LINE,
   bgcolor: '#fff',
-  '&:hover': { borderColor: LINE, bgcolor: '#F8FAFC' }
+  border: `1px solid ${LINE}`,
+  '&:hover': { bgcolor: NEUTRAL, borderColor: '#CFD4DA', boxShadow: 'none' }
 };
 
-const filledPill = {
-  ...pillButton,
+const filledButton = {
+  ...buttonBase,
   color: '#fff',
-  bgcolor: ACCENT,
-  '&:hover': { bgcolor: ACCENT_HOVER, boxShadow: 'none' }
+  bgcolor: BRAND_FILL,
+  border: `1px solid ${BRAND_FILL}`,
+  '&:hover': { bgcolor: BRAND_FILL_HOVER, boxShadow: 'none' }
 };
+
+const textButton = {
+  textTransform: 'none',
+  fontSize: 14,
+  fontWeight: 400,
+  color: INK,
+  minWidth: 0,
+  px: 0.5,
+  '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' }
+};
+
+const FILTERS = [
+  { value: 'all', label: 'All', test: () => true },
+  { value: 'active', label: 'In progress', test: isOrderActive },
+  { value: 'delivered', label: 'Delivered', test: isOrderDelivered },
+  { value: 'returned', label: 'Returned', test: isOrderReturned },
+  { value: 'cancelled', label: 'Cancelled', test: isOrderCancelled }
+];
 
 /* ---------- order card ---------- */
 
-function OrderItemRow({ item, fallbackPrice, currency, rate }) {
-  const dateLine = getDateLine(item);
+function OrderItemRow({ item }) {
   const seller = item.vendor?.shopName || item.shopName || 'Seller';
   const variant = getVariant(item.variant);
-  const price =
-    item.price != null ? Number(item.price) * Number(item.quantity || 1) : fallbackPrice;
+  const meta = [item.condition, `Qty ${item.quantity || 1}`, item.sku].filter(Boolean).join(' · ');
 
   return (
-  <Stack direction="row" spacing={1.75} alignItems="center" justifyContent="space-between" sx={{ minWidth: 0 }}>
-    <Stack direction="row" spacing={1.75} alignItems="center" sx={{ minWidth: 0, flex: 1 }}>
+    <Stack direction="row" spacing={2} alignItems="flex-start" sx={{ minWidth: 0 }}>
       <Box
         sx={{
-          width: { xs: 60, sm: 76 },
-          height: { xs: 60, sm: 76 },
-          borderRadius: '12px',
-          bgcolor: '#F0F3F6',
+          width: { xs: 64, sm: 76 },
+          height: { xs: 64, sm: 76 },
+          borderRadius: '8px',
+          bgcolor: '#F3F4F2',
           flexShrink: 0,
           overflow: 'hidden',
           display: 'flex',
@@ -160,157 +181,172 @@ function OrderItemRow({ item, fallbackPrice, currency, rate }) {
             component="img"
             src={item.imageUrl}
             alt={item.productName || 'Product'}
-            sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
+            sx={{ width: '100%', height: '100%', objectFit: 'contain', mixBlendMode: 'multiply' }}
           />
         ) : (
-          <ShoppingBagOutlined sx={{ color: '#82939F', fontSize: 30 }} />
+          <ShoppingBagOutlined sx={{ color: '#9AA1A8', fontSize: 28 }} />
         )}
       </Box>
 
       <Box sx={{ minWidth: 0 }}>
-        <Typography sx={{ fontSize: 14, fontWeight: 600, color: INK, lineHeight: 1.4 }}>
+        <Typography sx={{ fontSize: 16, fontWeight: 500, color: INK, lineHeight: 1.4 }}>
           {item.productName}
         </Typography>
-        <Typography sx={{ fontSize: 11, color: MUTED, mt: '5px' }}>
-          {variant ? `${variant} · ` : ''}Qty {item.quantity || 1} · Seller: {seller}
-        </Typography>
-        {dateLine && (
-          <Typography sx={{ fontSize: 11, color: MUTED, mt: '5px' }}>{dateLine}</Typography>
-        )}
+        <Typography sx={{ mt: '6px', fontSize: 14, color: MUTED }}>{meta}</Typography>
+        {variant && <Typography sx={{ mt: '2px', fontSize: 14, color: MUTED }}>{variant}</Typography>}
+        <Typography sx={{ mt: '2px', fontSize: 14, color: MUTED }}>Sold by {seller}</Typography>
       </Box>
     </Stack>
-
-    {price != null && (
-      <Typography sx={{ fontSize: 13, fontWeight: 600, color: INK, flexShrink: 0 }}>
-        {formatPrice(price, currency, rate)}
-      </Typography>
-    )}
-  </Stack>
-);
+  );
 }
 
 function OrderCard({ order }) {
   const items = order.items || [];
-  const status = getOrderStatus(order);
-  const delivered = isOrderDelivered(order);
+  const state = getOrderState(order);
+  const note = getStatusNote(order, state);
   const trackingItem = items.find((item) => item.trackingLink);
-  const visibleItems = items.slice(0, 2);
+
+  const stateColor =
+    state.key === 'delivered'
+      ? DELIVERED
+      : state.key === 'cancelled' || state.key === 'returned'
+        ? '#B54747'
+        : INK;
 
   return (
     <Box
-      sx={{
-  bgcolor: '#fff',
-  border: `1px solid ${LINE}`,
-  borderRadius: '18px',
-  p: { xs: 2, sm: '21px' }
-}}
+      component="article"
+      aria-label={`Order ${order.orderNo}`}
+      sx={{ bgcolor: '#fff', border: `1px solid ${LINE}`, borderRadius: '12px', overflow: 'hidden' }}
     >
-      {/* header */}
-      <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="center"
-        sx={{ pb: '14px', borderBottom: `1px solid ${LINE}` }}
+      {/* meta header */}
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          flexWrap: 'wrap',
+          gap: '12px 24px',
+          px: { xs: 2, sm: '22px' },
+          py: '17px',
+          bgcolor: NEUTRAL,
+          borderBottom: `1px solid ${LINE}`
+        }}
       >
-       <Typography sx={{ fontSize: 11, color: MUTED }}>
-          <Box component="span" sx={{ fontWeight: 700, color: INK }}>
-            {order.orderNo}
+        <Stack direction="row" spacing={4} component="dl" sx={{ m: 0 }}>
+          <Box>
+            <Typography component="dt" sx={{ fontSize: 13, color: MUTED }}>
+              Order placed
+            </Typography>
+            <Typography component="dd" sx={{ m: 0, mt: '6px', fontSize: 14, color: INK }}>
+              {formatLong(order.createdAt)}
+            </Typography>
           </Box>
-          {'  ·  '}
-          {formatShort(order.createdAt)}
-        </Typography>
+          <Box>
+            <Typography component="dt" sx={{ fontSize: 13, color: MUTED }}>
+              Total amount
+            </Typography>
+            <Typography component="dd" sx={{ m: 0, mt: '6px', fontSize: 14, color: INK }}>
+              {formatPrice(order.total, order.currency, order.conversionRate)}
+            </Typography>
+          </Box>
+        </Stack>
 
+        <Box sx={{ textAlign: { sm: 'right' } }}>
+          <Typography sx={{ fontSize: 13, color: MUTED }}>Order #{order.orderNo}</Typography>
+          <Stack direction="row" spacing={1} sx={{ mt: '6px', justifyContent: { sm: 'flex-end' } }}>
+            <Button href={`/order/${order._id}`} sx={textButton}>
+              View order details
+            </Button>
+            <Button href={`/order/${order._id}`} sx={textButton}>
+              Invoice
+            </Button>
+          </Stack>
+        </Box>
+      </Box>
+
+      {/* body */}
+      <Box sx={{ px: { xs: 2, sm: '22px' }, py: '18px' }}>
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          alignItems="baseline"
+          flexWrap="wrap"
+          sx={{ gap: '4px 16px', mb: '16px' }}
+        >
+          <Typography component="h2" sx={{ fontSize: 14, fontWeight: 500, color: stateColor }}>
+            {state.label}
+          </Typography>
+          {note && <Typography sx={{ fontSize: 13, color: MUTED }}>{note}</Typography>}
+        </Stack>
+
+        <Stack spacing={2.5}>
+          {items.map((item) => (
+            <OrderItemRow key={item._id} item={item} />
+          ))}
+        </Stack>
+
+        {/* actions */}
         <Box
           sx={{
-  px: '9px',
-  py: '4px',
-  borderRadius: '20px',
-  fontSize: 10,
-  color: status.color,
-  bgcolor: status.bg
-}}
+            mt: '20px',
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(auto-fit, minmax(160px, 1fr))' },
+            gap: '10px'
+          }}
         >
-          {status.label}
-        </Box>
-      </Stack>
+          {state.key === 'active' &&
+            (trackingItem?.trackingLink ? (
+              <Button
+                component="a"
+                href={trackingItem.trackingLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                sx={filledButton}
+              >
+                Track package
+              </Button>
+            ) : (
+              <Button href={`/order/${order._id}`} sx={filledButton}>
+                Track package
+              </Button>
+            ))}
 
-      {/* products */}
-     <Stack spacing={2} sx={{ pt: '17px' }}>
-        {visibleItems.map((item) => (
-          <OrderItemRow
-            key={item._id}
-            item={item}
-            fallbackPrice={items.length === 1 ? order.total : undefined}
-            currency={order.currency}
-            rate={order.conversionRate}
-          />
-        ))}
-
-        {items.length > 2 && (
-          <Typography sx={{ fontSize: 11, color: MUTED }}>+{items.length - 2} more products</Typography>
-        )}
-      </Stack>
-
-      {/* order total when there are several products */}
-      {items.length > 1 && (
-        <Stack direction="row" justifyContent="flex-end" spacing={1} sx={{ mt: 2 }}>
-          <Typography sx={{ fontSize: 11, color: MUTED }}>Order total</Typography>
-          <Typography sx={{ fontSize: 11, fontWeight: 700, color: INK }}>
-            {formatPrice(order.total, order.currency, order.conversionRate)}
-          </Typography>
-        </Stack>
-      )}
-
-      {/* actions */}
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        sx={{ mt: '17px' }}
-        flexWrap="wrap"
-        useFlexGap
-        spacing={1.5}
-      >
-        <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
-          {delivered ? (
-            <Button href={`/order/${order._id}`} variant="outlined" sx={outlinedPill}>
-              View order
-            </Button>
-          ) : trackingItem?.trackingLink ? (
-            <Button
-              component="a"
-              href={trackingItem.trackingLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="contained"
-              endIcon={<ArrowForward sx={{ fontSize: 15 }} />}
-              sx={filledPill}
-            >
-              Track order
-            </Button>
-          ) : (
-            <Button
-              href={`/order/${order._id}`}
-              variant="contained"
-              endIcon={<ArrowForward sx={{ fontSize: 15 }} />}
-              sx={filledPill}
-            >
-              Track order
+          {state.key === 'delivered' && (
+            <Button href="/support" sx={outlinedButton}>
+              Return or replace items
             </Button>
           )}
 
-          <Button href="/profile/messages" variant="outlined" sx={outlinedPill}>
-            Contact seller
+          <Button href="/support" sx={outlinedButton}>
+            Get product support
           </Button>
-        </Stack>
 
-        <Button
-          href={`/order/${order._id}`}
-          sx={{ textTransform: 'none', color: INK, fontWeight: 500, fontSize: 11, '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' } }}
-        >
-          Order details
-        </Button>
-      </Stack>
+          <Button href="/qouterequest" sx={outlinedButton}>
+            Message seller
+          </Button>
+        </Box>
+
+        {state.key === 'delivered' && (
+          <Box sx={{ mt: '18px' }}>
+            <Typography sx={{ fontSize: 13, color: MUTED, mb: '10px' }}>How was your purchase?</Typography>
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+                gap: '10px'
+              }}
+            >
+              <Button href={`/order/${order._id}`} sx={outlinedButton}>
+                Write a product review
+              </Button>
+              <Button href={`/order/${order._id}`} sx={outlinedButton}>
+                Leave seller feedback
+              </Button>
+            </Box>
+          </Box>
+        )}
+      </Box>
     </Box>
   );
 }
@@ -323,6 +359,8 @@ export default function InvoiceHistory({ compact = false }) {
 
   const pageParam = compact ? '1' : searchParams.get('page') || '1';
   const [activeFilter, setActiveFilter] = useState('all');
+  const [query, setQuery] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState('');
 
   const {
     data: invoiceResponse,
@@ -357,17 +395,23 @@ export default function InvoiceHistory({ compact = false }) {
 
   const loading = invoicesLoading || (invoiceOrders.length > 0 && detailsLoading);
 
-  const filteredOrders = useMemo(() => {
-    if (activeFilter === 'active') return orders.filter(isOrderActive);
-    if (activeFilter === 'delivered') return orders.filter(isOrderDelivered);
-    return orders;
-  }, [orders, activeFilter]);
+  const counts = useMemo(
+    () => Object.fromEntries(FILTERS.map((f) => [f.value, orders.filter(f.test).length])),
+    [orders]
+  );
 
-  const filters = [
-    { value: 'all', label: 'All orders' },
-    { value: 'active', label: 'In progress' },
-    { value: 'delivered', label: 'Delivered' }
-  ];
+  const filteredOrders = useMemo(() => {
+    const test = FILTERS.find((f) => f.value === activeFilter)?.test || (() => true);
+    const q = submittedQuery.trim().toLowerCase();
+    return orders.filter((order) => {
+      if (!test(order)) return false;
+      if (!q) return true;
+      return (
+        String(order.orderNo || '').toLowerCase().includes(q) ||
+        (order.items || []).some((i) => (i.productName || '').toLowerCase().includes(q))
+      );
+    });
+  }, [orders, activeFilter, submittedQuery]);
 
   const handlePageChange = (_, page) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -392,48 +436,149 @@ export default function InvoiceHistory({ compact = false }) {
         overflowY: compact ? 'auto' : 'visible'
       }}
     >
-      {/* Pill filters */}
-      <Stack direction="row" spacing={1} sx={{ mb: 3, overflowX: 'auto' }}>
-        {filters.map((filter) => {
-          const selected = activeFilter === filter.value;
-          return (
-            <Button
-              key={filter.value}
-              onClick={() => setActiveFilter(filter.value)}
-              disableRipple
-              sx={{
-                textTransform: 'none',
-                fontSize: 15,
-                fontWeight: 500,
-                borderRadius: 999,
-                px: 2.5,
-                py: 1.25,
-                whiteSpace: 'nowrap',
-                color: selected ? INK : MUTED,
-                bgcolor: selected ? '#E9ECEF' : 'transparent',
-                '&:hover': { bgcolor: selected ? '#E9ECEF' : 'rgba(0,0,0,0.04)' }
-              }}
-            >
-              {filter.label}
-            </Button>
-          );
-        })}
-      </Stack>
+      {/* Status tabs + search */}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '12px 24px',
+          mb: '16px',
+          borderBottom: `1px solid ${LINE}`
+        }}
+      >
+        <Box
+          role="group"
+          aria-label="Filter orders by status"
+          sx={{ display: 'flex', gap: { xs: '16px', sm: '22px' }, overflowX: 'auto', maxWidth: '100%' }}
+        >
+          {FILTERS.map((filter) => {
+            const selected = activeFilter === filter.value;
+            return (
+              <Box
+                key={filter.value}
+                component="button"
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setActiveFilter(filter.value)}
+                sx={{
+                  position: 'relative',
+                  border: 0,
+                  bgcolor: 'transparent',
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                  fontSize: 14,
+                  whiteSpace: 'nowrap',
+                  minHeight: 44,
+                  pb: '10px',
+                  px: 0,
+                  color: selected ? INK : MUTED,
+                  fontWeight: selected ? 500 : 400,
+                  '&::after': selected
+                    ? {
+                        content: '""',
+                        position: 'absolute',
+                        left: 0,
+                        right: 0,
+                        bottom: -1,
+                        height: 2,
+                        borderRadius: '2px',
+                        bgcolor: BRAND
+                      }
+                    : undefined
+                }}
+              >
+                {filter.label}
+                <Box component="span" sx={{ ml: '6px', fontSize: 12, color: MUTED }}>
+                  {loading ? '' : counts[filter.value]}
+                </Box>
+              </Box>
+            );
+          })}
+        </Box>
+
+        <Box
+          component="form"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setSubmittedQuery(query);
+          }}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            width: { xs: '100%', sm: 330 },
+            mb: '10px',
+            height: 44,
+            border: `1px solid ${LINE}`,
+            borderRadius: '6px',
+            bgcolor: '#fff',
+            overflow: 'hidden',
+            '&:focus-within': { borderColor: BRAND }
+          }}
+        >
+          <Box sx={{ pl: '14px', display: 'grid', color: '#8A9199' }}>
+            <FiSearch size={16} />
+          </Box>
+          <Box
+            component="input"
+            type="search"
+            aria-label="Find an order"
+            placeholder="Find an order"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              if (!e.target.value) setSubmittedQuery('');
+            }}
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              height: '100%',
+              px: '10px',
+              border: 0,
+              outline: 0,
+              bgcolor: 'transparent',
+              fontFamily: 'inherit',
+              fontSize: 14,
+              color: INK
+            }}
+          />
+          <Box
+            component="button"
+            type="submit"
+            sx={{
+              height: '100%',
+              px: '16px',
+              border: 0,
+              borderLeft: `1px solid ${LINE}`,
+              bgcolor: '#fff',
+              cursor: 'pointer',
+              fontFamily: 'inherit',
+              fontSize: 14,
+              color: INK,
+              '&:hover': { bgcolor: NEUTRAL }
+            }}
+          >
+            Search
+          </Box>
+        </Box>
+      </Box>
 
       {/* Orders */}
-      <Stack spacing={3}>
+      <Stack spacing="20px">
         {loading ? (
           [1, 2].map((n) => (
-            <Skeleton key={n} variant="rounded" height={300} sx={{ borderRadius: '28px' }} />
+            <Skeleton key={n} variant="rounded" height={300} sx={{ borderRadius: '12px' }} />
           ))
         ) : filteredOrders.length === 0 ? (
-          <Box sx={{ py: 8, textAlign: 'center', bgcolor: '#fff', border: `1px solid ${LINE}`, borderRadius: '28px' }}>
+          <Box sx={{ py: 8, textAlign: 'center', bgcolor: '#fff', border: `1px solid ${LINE}`, borderRadius: '12px' }}>
             <Inventory2Outlined sx={{ fontSize: 40, color: '#9CA3AF', mb: 1 }} />
-            <Typography fontWeight={700} color={INK}>
+            <Typography fontWeight={500} color={INK}>
               No orders found
             </Typography>
             <Typography fontSize={14} color={MUTED}>
-              There are no orders in this category yet.
+              {submittedQuery ? 'No order matches that search.' : 'There are no orders in this category yet.'}
             </Typography>
           </Box>
         ) : (

@@ -14,18 +14,15 @@ import {
 } from '@mui/material';
 
 import {
-  MdDashboard,
-  MdShoppingBag,
-  MdLocalShipping,
-  MdChatBubbleOutline,
-  MdFavoriteBorder,
-  MdShoppingCart,
-  MdManageAccounts,
-  MdLogout,
-  MdLanguage,
-  MdHelpOutline,
-  MdSync
-} from 'react-icons/md';
+  FiGrid,
+  FiShoppingBag,
+  FiMessageCircle,
+  FiRefreshCw,
+  FiUser,
+  FiGlobe,
+  FiHelpCircle,
+  FiLogOut
+} from 'react-icons/fi';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { setLogout } from 'src/redux/slices/user';
@@ -33,12 +30,11 @@ import { resetWishlist } from 'src/redux/slices/wishlist';
 import { deleteCookie } from '@/hooks/use-cookies';
 
 const primaryItems = [
-  { label: 'Overview', path: '/profile', icon: <MdDashboard size={20} /> },
-  { label: 'My orders', path: '/profile/orders', icon: <MdShoppingBag size={20} /> },
-  { label: 'Messages', path: '/support', icon: <MdChatBubbleOutline size={20} /> },
-
-{ label: 'Product enquiries', path: '/qouterequest', icon: <MdSync size={20} /> },
-  { label: 'Account settings', path: '/profile/general', icon: <MdManageAccounts size={20} /> }
+  { label: 'Overview', path: '/profile', icon: <FiGrid size={18} /> },
+  { label: 'My orders', path: '/profile/orders', icon: <FiShoppingBag size={18} /> },
+  { label: 'Messages', path: '/support', icon: <FiMessageCircle size={18} /> },
+  { label: 'Product enquiries', path: '/qouterequest', icon: <FiRefreshCw size={18} /> },
+  { label: 'Account settings', path: '/profile/general', icon: <FiUser size={18} /> }
 ];
 
 export default function AccountSidebar({ onNavigate }) {
@@ -89,30 +85,37 @@ export default function AccountSidebar({ onNavigate }) {
         selected={active}
         onClick={() => navigate(item.path)}
         sx={{
-          minHeight: 46,
-          px: 1.5,
-          mb: 0.5,
-          borderRadius: '12px',
-          color: active ? '#29333D' : '#667586',
-          '& .MuiListItemIcon-root': {
-            color: active ? '#29333D' : '#728091'
-          },
+          position: 'relative',
+          minHeight: 44,
+          px: '12px',
+          mb: '4px',
+          borderRadius: '9px',
+          color: active ? '#15171A' : '#676D76',
+          '& .MuiListItemIcon-root': { color: active ? '#15171A' : '#676D76' },
           '&.Mui-selected': {
-            bgcolor: '#EDF1F4',
-            '&:hover': { bgcolor: '#E5EAEE' }
+            bgcolor: 'rgba(236,88,0,.10)',
+            '&:hover': { bgcolor: 'rgba(236,88,0,.10)' },
+            '&::before': {
+              content: '""',
+              position: 'absolute',
+              left: -4,
+              top: 8,
+              bottom: 8,
+              width: 3,
+              borderRadius: '3px',
+              bgcolor: '#EC5800'
+            }
           },
-          '&:hover': { bgcolor: '#F5F7F9' }
+          '&:hover': { bgcolor: '#F7F8FA' }
         }}
       >
-        <ListItemIcon sx={{ minWidth: 30 }}>
-          {item.icon}
-        </ListItemIcon>
+        <ListItemIcon sx={{ minWidth: 26 }}>{item.icon}</ListItemIcon>
 
         <ListItemText
           primary={item.label}
           primaryTypographyProps={{
-            fontSize: 13.5,
-            fontWeight: active ? 700 : 400,
+            fontSize: 14,
+            fontWeight: active ? 500 : 400,
             noWrap: true
           }}
         />
@@ -120,96 +123,73 @@ export default function AccountSidebar({ onNavigate }) {
     );
   };
 
-  return (
-    <Box
-     sx={{
-  width: '100%',
-  bgcolor: '#FFFFFF',
-  border: 'none',
-  borderRadius: 0,
-  p: 0,
-  overflow: 'hidden'
-}}
-    >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1, mb: 2 }}>
+    return (
+    <Box sx={{ width: '100%', bgcolor: '#FFFFFF' }}>
+      {/* Identity */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', px: '16px', pb: '16px' }}>
         <Avatar
           src={user?.avatar?.url || user?.avatar || undefined}
+          variant="rounded"
           sx={{
-            width: 44,
-            height: 44,
-            bgcolor: '#EDF1F4',
-            color: '#647483',
-            fontSize: 14,
-            fontWeight: 700
+            width: 28,
+            height: 28,
+            borderRadius: '9px',
+            bgcolor: 'rgba(236,88,0,.10)',
+            color: '#15171A',
+            fontSize: 10.5,
+            fontWeight: 600
           }}
         >
           {initials || 'U'}
         </Avatar>
 
         <Box sx={{ minWidth: 0 }}>
-          <Typography fontSize={14} fontWeight={700} color="#29333D" noWrap>
+          <Typography fontSize={14} fontWeight={500} color="#15171A" noWrap>
             {fullName}
           </Typography>
-
-          <Typography fontSize={12} color="#718096" sx={{ mt: 0.4 }}>
+          <Typography fontSize={12} color="#676D76" sx={{ mt: '2px' }}>
             Buyer account
           </Typography>
         </Box>
       </Box>
 
-      <Typography
-        sx={{
-          px: 1.2,
-          mb: 1,
-          color: '#82909F',
-          fontSize: 11,
-          letterSpacing: 0.8,
-          fontWeight: 600
-        }}
-      >
-        MY ACCOUNT
-      </Typography>
+      <Box sx={{ borderTop: '1px solid #E1E4E8', pt: '14px', mx: '4px' }}>
+        <List disablePadding>{primaryItems.map(renderItem)}</List>
 
-      <List disablePadding>
-        {primaryItems.map(renderItem)}
-      </List>
+        <Divider sx={{ my: '14px', borderColor: '#E1E4E8' }} />
 
-      <Divider sx={{ my: 2, borderColor: '#E7EBEF' }} />
+        <List disablePadding>
+          {renderItem({
+            label: 'Delivery & preferences',
+            path: '/profile/general',
+            icon: <FiGlobe size={18} />
+          })}
 
-      <List disablePadding>
-        {renderItem({
-          label: 'Delivery & preferences',
-          path: '/profile/general',
-          icon: <MdLanguage size={20} />
-        })}
+          {renderItem({
+            label: 'Help & support',
+            path: '/support',
+            icon: <FiHelpCircle size={18} />
+          })}
+        </List>
 
-        {renderItem({
-          label: 'Help & support',
-          path: '/support',
-          icon: <MdHelpOutline size={20} />
-        })}
+        <Divider sx={{ my: '14px', borderColor: '#E1E4E8' }} />
 
         <ListItemButton
           onClick={logout}
           sx={{
-            minHeight: 46,
-            px: 1.5,
-            mt: 0.5,
-            borderRadius: '12px',
-            color: '#B94E37',
-            '&:hover': { bgcolor: '#FFF3EF' }
+            minHeight: 44,
+            px: '12px',
+            borderRadius: '9px',
+            color: '#676D76',
+            '&:hover': { bgcolor: '#F7F8FA' }
           }}
         >
-          <ListItemIcon sx={{ minWidth: 30, color: '#B94E37' }}>
-            <MdLogout size={20} />
+          <ListItemIcon sx={{ minWidth: 26, color: '#676D76' }}>
+            <FiLogOut size={18} />
           </ListItemIcon>
-
-          <ListItemText
-            primary="Logout"
-            primaryTypographyProps={{ fontSize: 13.5 }}
-          />
+          <ListItemText primary="Logout" primaryTypographyProps={{ fontSize: 14 }} />
         </ListItemButton>
-      </List>
+      </Box>
     </Box>
   );
 }
