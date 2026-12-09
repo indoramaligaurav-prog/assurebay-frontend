@@ -50,7 +50,11 @@ const pageDetails = {
   '/cart': {
     title: 'Your cart',
     description: 'Review your items before checkout.'
-  }
+  },
+  '/profile/messages': {
+  title: 'Messages',
+  description: 'Your conversations, with the product and order close by.'
+},
 };
 
 export default function AccountDashboard({ children }) {

@@ -8,7 +8,7 @@ import { useRouter } from '@bprogress/next';
 // api
 import * as api from 'src/services';
 import { useSelector } from 'react-redux';
-import ProfileSettingsForm from '@/components/forms/profile';
+import AccountSettings from '@/components/_main/profile/settings/account-settings';
 
 export default function ProfileSettingsMain() {
   const { user: adminUser } = useSelector(({ user }) => user);
@@ -27,5 +27,5 @@ export default function ProfileSettingsMain() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <ProfileSettingsForm isLoading={isLoading} user={user} />;
+  return <AccountSettings isLoading={isLoading} user={user} />;
 }

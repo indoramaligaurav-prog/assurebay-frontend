@@ -32,8 +32,7 @@ import { deleteCookie } from '@/hooks/use-cookies';
 const primaryItems = [
   { label: 'Overview', path: '/profile', icon: <FiGrid size={18} /> },
   { label: 'My orders', path: '/profile/orders', icon: <FiShoppingBag size={18} /> },
-  { label: 'Messages', path: '/support', icon: <FiMessageCircle size={18} /> },
-  { label: 'Product enquiries', path: '/qouterequest', icon: <FiRefreshCw size={18} /> },
+  { label: 'Messages', path: '/profile/messages', icon: <FiMessageCircle size={18} /> },
   { label: 'Account settings', path: '/profile/general', icon: <FiUser size={18} /> }
 ];
 

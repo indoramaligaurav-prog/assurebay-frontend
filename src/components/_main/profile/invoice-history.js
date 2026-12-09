@@ -200,7 +200,7 @@ function OrderItemRow({ item }) {
   );
 }
 
-function OrderCard({ order }) {
+function OrderCard({ order, compact }) {
   const items = order.items || [];
   const state = getOrderState(order);
   const note = getStatusNote(order, state);
@@ -291,7 +291,9 @@ function OrderCard({ order }) {
           sx={{
             mt: '20px',
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: 'repeat(auto-fit, minmax(160px, 1fr))' },
+            gridTemplateColumns: compact
+  ? 'repeat(2, minmax(0, 1fr))'
+  : { xs: '1fr', sm: 'repeat(auto-fit, minmax(160px, 1fr))' },
             gap: '10px'
           }}
         >
@@ -322,7 +324,7 @@ function OrderCard({ order }) {
             Get product support
           </Button>
 
-          <Button href="/qouterequest" sx={outlinedButton}>
+          <Button href="/profile/qouterequest" sx={outlinedButton}>
             Message seller
           </Button>
         </Box>
@@ -395,6 +397,9 @@ export default function InvoiceHistory({ compact = false }) {
 
   const loading = invoicesLoading || (invoiceOrders.length > 0 && detailsLoading);
 
+    // In the header drawer (compact) keep it light: three tabs, no search box
+  const shownFilters = compact ? FILTERS.slice(0, 3) : FILTERS;
+
   const counts = useMemo(
     () => Object.fromEntries(FILTERS.map((f) => [f.value, orders.filter(f.test).length])),
     [orders]
@@ -453,7 +458,7 @@ export default function InvoiceHistory({ compact = false }) {
           aria-label="Filter orders by status"
           sx={{ display: 'flex', gap: { xs: '16px', sm: '22px' }, overflowX: 'auto', maxWidth: '100%' }}
         >
-          {FILTERS.map((filter) => {
+                    {shownFilters.map((filter) => {
             const selected = activeFilter === filter.value;
             return (
               <Box
@@ -497,7 +502,7 @@ export default function InvoiceHistory({ compact = false }) {
             );
           })}
         </Box>
-
+      {!compact && (
         <Box
           component="form"
           role="search"
@@ -563,6 +568,7 @@ export default function InvoiceHistory({ compact = false }) {
             Search
           </Box>
         </Box>
+       )} 
       </Box>
 
       {/* Orders */}
@@ -582,7 +588,7 @@ export default function InvoiceHistory({ compact = false }) {
             </Typography>
           </Box>
         ) : (
-          filteredOrders.map((order) => <OrderCard key={order._id} order={order} />)
+          filteredOrders.map((order) => <OrderCard key={order._id} order={order} compact={compact} />)
         )}
       </Stack>
 
