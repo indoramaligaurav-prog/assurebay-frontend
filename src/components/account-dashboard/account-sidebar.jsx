@@ -125,7 +125,7 @@ export default function AccountSidebar({ onNavigate }) {
     return (
     <Box sx={{ width: '100%', bgcolor: '#FFFFFF' }}>
       {/* Identity */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', px: '16px', pb: '16px' }}>
+      {/* <Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', px: '16px', pb: '16px' }}>
         <Avatar
           src={user?.avatar?.url || user?.avatar || undefined}
           variant="rounded"
@@ -150,9 +150,9 @@ export default function AccountSidebar({ onNavigate }) {
             Buyer account
           </Typography>
         </Box>
-      </Box>
+      </Box> */}
 
-      <Box sx={{ borderTop: '1px solid #E1E4E8', pt: '14px', mx: '4px' }}>
+      <Box sx={{ pt: '14px', mx: '4px' }}>
         <List disablePadding>{primaryItems.map(renderItem)}</List>
 
         <Divider sx={{ my: '14px', borderColor: '#E1E4E8' }} />

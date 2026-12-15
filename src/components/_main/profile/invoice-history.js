@@ -8,6 +8,7 @@ import { Box, Stack, Typography, Button, Pagination, Skeleton } from '@mui/mater
 import { ShoppingBagOutlined, Inventory2Outlined } from '@mui/icons-material';
 import { FiSearch } from 'react-icons/fi';
 
+import { getAssetUrl } from '@/utils/getAssetUrl';
 import * as api from 'src/services';
 
 const INK = '#15171A';
@@ -179,7 +180,7 @@ function OrderItemRow({ item }) {
         {item.imageUrl ? (
           <Box
             component="img"
-            src={item.imageUrl}
+            src={getAssetUrl(item.imageUrl)}
             alt={item.productName || 'Product'}
             sx={{ width: '100%', height: '100%', objectFit: 'contain', mixBlendMode: 'multiply' }}
           />

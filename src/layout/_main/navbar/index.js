@@ -64,6 +64,14 @@ const utilityLink = {
   color: BODY, textDecoration: 'none', whiteSpace: 'nowrap', ...hover,
 };
 
+const AUTH_ROUTES = [
+  '/auth/sign-in',
+  '/auth/sign-up',
+  '/auth/forget-password',
+  '/auth/reset-password',
+  '/auth/verify-otp'
+];
+
 export default function Navbar({ branding, categories = [] }) {
   const { checkout } = useSelector(({ product }) => product);
   const isMobile = useMediaQuery('(max-width:992px)');
@@ -71,6 +79,10 @@ export default function Navbar({ branding, categories = [] }) {
   const pathname = usePathname();
 const router = useRouter();
 const searchParams = useSearchParams();
+
+const isAuthRoute = AUTH_ROUTES.some(
+    (route) => pathname === route || pathname?.startsWith(`${route}/`)
+  );
 
 const hideSearch = pathname === '/';
 const isDashboard = pathname.startsWith('/profile'); // your account-area route; adds the 190px sidebar-aligned column
@@ -269,6 +281,10 @@ const handleCloseCategories = () => {
 
   // Trigger button label: show flag + currency once resolved
   const currencyLabel = prefs?.currency ?? '···';
+
+  if (isAuthRoute) {
+    return null;
+  }
 
   return (
     <>

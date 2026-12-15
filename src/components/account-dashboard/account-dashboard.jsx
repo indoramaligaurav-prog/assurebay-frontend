@@ -122,7 +122,7 @@ export default function AccountDashboard({ children }) {
           </Box>
 
           {/* Desktop breadcrumb */}
-          <Box
+          {/* <Box
             component="nav"
             aria-label="Breadcrumb"
             sx={{
@@ -139,10 +139,10 @@ export default function AccountDashboard({ children }) {
             </Link>
             <FiChevronRight size={11} />
             <span aria-current="page">{page.title}</span>
-          </Box>
+          </Box> */}
 
           {/* Desktop page heading */}
-          <Box
+          {/* <Box
             sx={{
               display: { xs: 'none', md: 'flex' },
               alignItems: 'center',
@@ -210,7 +210,7 @@ export default function AccountDashboard({ children }) {
               </Box>
               Continue shopping
             </Box>
-          </Box>
+          </Box> */}
 
           {children}
         </Box>
