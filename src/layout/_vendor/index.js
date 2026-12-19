@@ -8,8 +8,9 @@ import { toggleSidebar } from 'src/redux/slices/settings';
 import Box from '@mui/material/Box';
 
 // components
-import Sidebar from './sidebar';           // the real permanent mini-drawer (icon rail <-> full width)
-import VendorTopbar from './vendor-topbar'; // logo + hamburger (mobile) + account dropdown
+import Sidebar from './sidebar'; // desktop rail / mobile drawer
+import VendorTopbar from './vendor-topbar'; // marketplace header (logo, search, shared widgets, account)
+import { V, VENDOR_LAYOUT } from './tokens';
 
 export default function MiniDrawer({ children, branding }) {
   const { openSidebar } = useSelector((state) => state.settings);
@@ -20,32 +21,26 @@ export default function MiniDrawer({ children, branding }) {
   };
 
   return (
-    // ROW layout: permanent sidebar on the left, header+content column on the right.
-    // Sidebar reserves its own real width (73px collapsed / 240px expanded) since
-    // it's a normal (non-fixed) box on desktop — no manual marginLeft needed.
-    <Box sx={{ display: 'flex' }}>
-      <Sidebar open={openSidebar} handleDrawerToggle={handleDrawerToggle} />
+    // Header on top, then rail + content, as in the seller dashboard prototype.
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: V.ground }}>
+      <VendorTopbar branding={branding} onMenuClick={handleDrawerToggle} />
 
-      <Box
-        sx={{
-          flexGrow: 1,
-          minWidth: 0, // prevents flex child from overflowing and pushing width beyond viewport
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
+      <Box sx={{ display: 'flex', flex: 1, minWidth: 0 }}>
+        {/* `open` only matters below md, where the rail becomes a drawer */}
+        <Sidebar open={openSidebar} handleDrawerToggle={handleDrawerToggle} />
+
         <Box
+          component="main"
+          id="main"
           sx={{
-            position: 'sticky',
-            top: 0,
-            zIndex: 1100,
-            backgroundColor: '#fff',
+            flexGrow: 1,
+            minWidth: 0, // keeps wide tables from pushing the page wider than the viewport
+            bgcolor: V.ground,
+            p: { xs: '24px 16px', md: '28px 28px 30px 24px', lg: '32px 40px 36px 48px' },
+            // keep the rail width in sync if it ever changes
+            '--vendor-rail': `${VENDOR_LAYOUT.rail}px`
           }}
         >
-          <VendorTopbar branding={branding} onMenuClick={handleDrawerToggle} />
-        </Box>
-
-        <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
           {children}
         </Box>
       </Box>
@@ -54,5 +49,5 @@ export default function MiniDrawer({ children, branding }) {
 }
 
 MiniDrawer.propTypes = {
-  children: PropTypes.node.isRequired,
+  children: PropTypes.node.isRequired
 };
