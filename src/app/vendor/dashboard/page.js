@@ -3,6 +3,7 @@ import React from 'react';
 // components
 import Dashboard from 'src/components/_admin/dashboard';
 import ShopStatusBanner from 'src/components/_vendor/shop-status-banner';
+import VendorOverview from '@/components/_vendor/overview/vendor-overview';
 
 // Meta information
 export const metadata = {
@@ -20,7 +21,7 @@ export default function page() {
   return (
     <>
       <ShopStatusBanner />
-      <Dashboard />
+      <VendorOverview />
     </>
   );
 }

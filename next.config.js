@@ -25,6 +25,7 @@ const nextConfig = {
         port: API_HOST.port || '',
         pathname: '/uploads/**'
       },
+         { protocol: 'http', hostname: 'localhost', port: '5000', pathname: '/uploads/**' },
       { protocol: 'https', hostname: 'brillers.in', pathname: '/**' },
       { protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/**' }
     ]

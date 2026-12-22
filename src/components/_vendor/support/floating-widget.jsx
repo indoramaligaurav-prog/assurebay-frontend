@@ -48,7 +48,7 @@ export default function FloatingSupportWidget() {
 
   return (
     <>
-      <Zoom in={open}>
+      <Zoom in={open} mountOnEnter unmountOnExit>
         <Paper
           elevation={8}
           sx={{

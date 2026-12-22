@@ -27,13 +27,7 @@ export default function ShopStatusBanner() {
     return <Skeleton variant="rounded" height={56} sx={{ mb: 3 }} />;
   }
 
-  if (status === 'approved') {
-    return (
-      <Alert severity="success" sx={{ mb: 3 }}>
-        Your shop is approved and active.
-      </Alert>
-    );
-  }
+  if (status === 'approved') return null;
 
   return (
     <Alert
