@@ -77,7 +77,7 @@ export default function HomeCategoryProducts({
                 <Paper
                   key={category._id || slug || index}
                   component={Link}
-                  href={`/categories/${slug}`}
+                   href={`/products?category=${encodeURIComponent(slug)}`}
                   elevation={0}
                   sx={{
                     display: 'flex',
@@ -137,7 +137,7 @@ export default function HomeCategoryProducts({
           {categories.length > 4 && (
             <Typography
               component={Link}
-              href="/categories"
+              href="/products"
               sx={{
                 display: 'inline-block',
                 mt: 1.5,

@@ -36,56 +36,49 @@ const FOOTER_COLUMNS = [
   {
     heading: 'Sell on Wreeo',
     links: [
-      { label: 'Start selling', href: '/seller/register' },
-      { label: 'How to sell', href: '/how-to-sell' },
-      { label: 'Business sellers', href: '/business-sellers' },
-      { label: 'Why sell on Wreeo', href: '/why-sell' },
-      { label: 'Commission structure', href: '/commission-structure' },
-      { label: 'Global reach', href: '/global-reach' },
-      { label: 'Seller centre', href: '/seller' },
-      { label: 'Onboarding', href: '/seller/onboarding' }
+      { label: 'Start selling', href: '/create-shop' },
+      { label: 'How to sell', href: '/support' },
+      { label: 'Business sellers', href: '/support' },
+      { label: 'Why sell on Wreeo', href: '/about' },
+      { label: 'Commission structure', href: '/support' },
+      { label: 'Global reach', href: '/about' },
+      { label: 'Seller centre', href: '/create-shop' },
+      { label: 'Onboarding', href: '/create-shop' }
     ]
   },
   {
     heading: 'Buy on Wreeo',
     links: [
-      { label: 'Browse categories', href: '/categories' },
-      { label: 'How to buy', href: '/how-to-buy' },
-      { label: 'Buyer protection', href: '/buyer-protection' },
-      { label: 'Shipping & delivery', href: '/shipping-policy' },
-      { label: 'Returns & refunds', href: '/refund-policy' },
+      { label: 'Browse categories', href: '/products' },
+      { label: 'How to buy', href: '/support' },
+      { label: 'Buyer protection', href: '/refund-return-policy' },
+      { label: 'Shipping & delivery', href: '/support' },
+      { label: 'Returns & refunds', href: '/refund-return-policy' },
       { label: 'Track your order', href: '/profile/orders' }
     ]
   },
   {
     heading: 'Company',
     links: [
-      { label: 'About Wreeo', href: '/about-us' },
-      { label: 'Leadership', href: '/leadership' },
-      { label: 'Careers', href: '/careers' },
-      { label: 'Newsroom', href: '/newsroom' },
-      { label: 'Events', href: '/events' }
+      { label: 'About Wreeo', href: '/about' }
     ]
   },
   {
     heading: 'Support',
     links: [
       { label: 'Help centre', href: '/support' },
-      { label: 'Contact us', href: '/contact-us' },
-      { label: 'Account login', href: '/login' },
-      { label: 'Dispute resolution', href: '/dispute-resolution' },
-      { label: 'FAQ', href: '/faq' }
+      { label: 'Contact us', href: '/contact' },
+      { label: 'Account login', href: '/auth/sign-in' },
+      { label: 'Dispute resolution', href: '/refund-return-policy' },
+      { label: 'FAQ', href: '/support' }
     ]
   },
   {
     heading: 'Partnerships & programs',
     links: [
-      { label: 'Affiliate program', href: '/affiliate-program' },
-      { label: 'Partner with us', href: '/partnerships' },
-      {
-        label: 'Vendor verification program',
-        href: '/vendor-verification'
-      }
+      { label: 'Affiliate program', href: '/contact' },
+      { label: 'Partner with us', href: '/contact' },
+      { label: 'Vendor verification program', href: '/create-shop' }
     ]
   }
 ];
@@ -93,12 +86,8 @@ const FOOTER_COLUMNS = [
 const LEGAL_LINKS = [
   { label: 'Terms of service', href: '/terms-and-conditions' },
   { label: 'Privacy policy', href: '/privacy-policy' },
-  { label: 'Cookie policy', href: '/cookie-policy' },
-  { label: 'Refund policy', href: '/refund-policy' },
-  { label: 'Seller agreement', href: '/seller-agreement' },
-  { label: 'Buyer agreement', href: '/buyer-agreement' }
+  { label: 'Returns & refunds', href: '/refund-return-policy' }
 ];
-
 const SOCIAL_LINKS = [
   {
     label: 'Facebook',
@@ -126,7 +115,7 @@ const FOOTER_ACTIONS = [
   {
     label: 'Messages',
     icon: <ChatBubbleOutlineOutlinedIcon />,
-    href: '/messages'
+    href: '/profile/messages'
   },
   {
     label: 'Telegram',
@@ -136,12 +125,12 @@ const FOOTER_ACTIONS = [
   {
     label: 'Email',
     icon: <MailOutlineIcon />,
-    href: '/contact-us'
+    href: '/contact'
   },
   {
     label: 'Phone',
     icon: <PhoneOutlinedIcon />,
-    href: '/contact-us'
+    href: '/contact'
   }
 ];
 

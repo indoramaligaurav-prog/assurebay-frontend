@@ -1,15 +1,15 @@
+
 'use client';
+
 import React from 'react';
 import Link from 'next/link';
-// material
+
 import { Stack, Typography, Box, Grid, IconButton } from '@mui/material';
-// components
+
 import ContactUs from '@/components/forms/contact-us';
 import RootStyled from './styled';
 
-// icons
 import { MdEmail } from 'react-icons/md';
-import { PiPhoneCall } from 'react-icons/pi';
 
 const ContactUsMain = () => {
   return (
@@ -23,58 +23,58 @@ const ContactUsMain = () => {
           alignItems="center"
         >
           <Stack>
-            <Typography variant="h6" fontSize="16px" textTransform="uppercase" color="primary">
-              Best Your Website
+            <Typography
+              variant="h6"
+              fontSize="16px"
+              textTransform="uppercase"
+              color="primary"
+            >
+              WREEO Global Marketplace
             </Typography>
-            <Typography variant="h1" fontWeight={800} sx={{ marginY: 2 }}>
-              Get in touch <span>Today!</span>
+
+            <Typography variant="h1" fontWeight={800} sx={{ my: 2 }}>
+              Get in touch <span>with us!</span>
             </Typography>
-            <Typography variant="body1" fontWeight={500} color="text.secondary" sx={{ mb: 3 }}>
-              We're here to listen, assist, and answer any questions you may have. Whether you're interested in our
-              services, seeking collaborations, or simply want to connect, our team is ready to provide personalized
-              support.
+
+            <Typography
+              variant="body1"
+              fontWeight={500}
+              color="text.secondary"
+              sx={{ mb: 3 }}
+            >
+              Have a question about shopping, selling, orders, or partnerships?
+              We're here to help. Contact the WREEO team and we'll do our best
+              to assist you with your enquiry.
             </Typography>
+
             <Grid container spacing={2}>
               <Grid size={{ md: 6, sm: 6, xs: 12 }}>
-                <Stack spacing={2} direction="row" alignItems="center" className="mail-box">
-                  <IconButton className="choose-btn">
+                <Stack
+                  spacing={2}
+                  direction="row"
+                  alignItems="center"
+                  className="mail-box"
+                >
+                  <IconButton className="choose-btn" aria-label="Email">
                     <MdEmail />
                   </IconButton>
+
                   <Box textAlign="left">
-                    <Typography variant="h6" fontSize="18px!important" color="text.primary">
-                      Email Address
-                    </Typography>
                     <Typography
-                      component={Link}
-                      href="mailto:info@assurepay.com"
+                      variant="h6"
+                      fontSize="18px!important"
+                      color="text.primary"
+                    >
+                      Contact WREEO
+                    </Typography>
+
+                    <Typography
                       variant="subtitle2"
                       fontSize="14px"
                       fontWeight={600}
                       color="text.secondary"
                     >
-                      info@assurepay.com
-                    </Typography>
-                  </Box>
-                </Stack>
-              </Grid>
-              <Grid size={{ md: 6, sm: 6, xs: 12 }}>
-                <Stack spacing={2} direction="row" alignItems="center" className="phone-box">
-                  <IconButton className="choose-btn">
-                    <PiPhoneCall />
-                  </IconButton>
-                  <Box textAlign="left">
-                    <Typography variant="h6" fontSize="18px!important" color="text.primary">
-                      Phone
-                    </Typography>
-                    <Typography
-                      component={Link}
-                      href="tel:+918824043437"
-                      variant="subtitle2"
-                      fontSize="14px"
-                      fontWeight={600}
-                      color="text.secondary"
-                    >
-                      +91 8824043437
+                      Send us your enquiry using the contact form.
                     </Typography>
                   </Box>
                 </Stack>
@@ -82,6 +82,7 @@ const ContactUsMain = () => {
             </Grid>
           </Stack>
         </Grid>
+
         <Grid size={{ md: 6, xs: 12 }}>
           <ContactUs />
         </Grid>

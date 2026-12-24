@@ -94,7 +94,7 @@ export default function Marketplace({ categories = [], products = [] }) {
 
         <Typography
           component={NextLink}
-          href="/categories"
+          href="/products"
           sx={{
             fontSize: 14,
             fontWeight: 600,

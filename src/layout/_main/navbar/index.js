@@ -608,9 +608,9 @@ const handleCloseCategories = () => {
       >
         <OrdersDrawer />
       </Box>
-      <Box component={NextLink} href="/order-tracking" sx={utilityLink}>Order tracking</Box>
-      <Box component={NextLink} href="/contact-us" sx={utilityLink}>Help &amp; support</Box>
-      <Box component={NextLink} href="/seller-register" sx={utilityLink}>Sell on Wreeo</Box>
+      <Box component={NextLink} href="#" sx={utilityLink}>Order tracking</Box>
+      <Box component={NextLink} href="#" sx={utilityLink}>Help &amp; support</Box>
+      <Box component={NextLink} href="/assign-location" sx={utilityLink}>Sell on Wreeo</Box>
     </Stack>
   </Box>
 </Box>
